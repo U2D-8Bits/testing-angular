@@ -1,0 +1,1 @@
+export * from './iproducto-financiero.repository';
