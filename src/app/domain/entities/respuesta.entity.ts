@@ -23,6 +23,6 @@ export interface RespuestaEntity <T>{ /**
     
     /**
      * Errores de la respuesta
-     */ string;
+     */
     Errores: any;
 }
