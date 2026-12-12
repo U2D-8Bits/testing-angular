@@ -17,7 +17,8 @@
       "@domain": ["./src/app/domain/index.ts"],
       "@infrastructure": ["./src/app/infrastructure/index.ts"],
       "@application": ["./src/app/application/index.ts"],
-      "@presentation": ["./src/app/presentation/index.ts"]
+      "@presentation": ["./src/app/presentation/index.ts"],
+      "@environment": ["./src/environment/index.ts"]
     }
   },
   "angularCompilerOptions": {
