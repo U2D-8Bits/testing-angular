@@ -1,0 +1,37 @@
+<div class="context-menu">
+  <app-button-component
+    buttonText="⋮"
+    buttonType="secondary"
+    [ariaLabel]="triggerLabel()"
+    ariaHasPopup="menu"
+    [compact]="true"
+    [expanded]="isOpen()"
+    (clicked)="toggleMenu()"
+  />
+
+  @if (isOpen()) {
+    <button
+      class="context-menu__backdrop"
+      type="button"
+      aria-label="Cerrar menú de acciones"
+      (click)="closeMenu()"
+    ></button>
+
+    <div class="context-menu__list" role="menu" (keydown.escape)="closeMenu()">
+      @for (action of actions(); track action.id) {
+        <button
+          class="context-menu__item"
+          [class.context-menu__item--destructive]="action.destructive"
+          type="button"
+          role="menuitem"
+          [disabled]="action.disabled"
+          (click)="selectAction(action)"
+        >
+          {{ action.label }}
+        </button>
+      } @empty {
+        <span class="context-menu__empty">No hay acciones disponibles.</span>
+      }
+    </div>
+  }
+</div>

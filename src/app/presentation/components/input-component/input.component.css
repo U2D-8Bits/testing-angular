@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+}
+
+.field__label {
+  display: grid;
+  gap: 7px;
+  color: #293345;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.field__label-text--visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.field__required {
+  margin-left: 3px;
+  color: #d84c4c;
+}
+
+.field__control-wrapper {
+  position: relative;
+  display: block;
+}
+
+.field__control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c9cdd5;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  color: #283247;
+  font: inherit;
+  font-size: 14px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.field__control::placeholder {
+  color: #9aa0aa;
+}
+
+.field__control--search {
+  padding-left: 36px;
+}
+
+.field__control--compact {
+  min-height: 38px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.field__control--search.field__control--compact {
+  padding-left: 36px;
+}
+
+.field__search-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 11px;
+  width: 15px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: #737b89;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+.field__control:hover:not(:disabled):not([aria-invalid='true']) {
+  border-color: #9ba4b3;
+}
+
+.field__control:focus-visible {
+  border-color: #315b91;
+  box-shadow: 0 0 0 3px rgb(49 91 145 / 16%);
+}
+
+.field__control[aria-invalid='true'] {
+  border-color: #df5555;
+  box-shadow: 0 0 0 1px rgb(223 85 85 / 8%);
+}
+
+.field__control:disabled {
+  border-color: #e2e4e8;
+  background: #f1f2f4;
+  color: #a4a8b0;
+  cursor: not-allowed;
+}
+
+.field__error {
+  color: #cf4141;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+@media (max-width: 480px) {
+  .field__control {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .field__control--compact {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field__control {
+    transition: none;
+  }
+}

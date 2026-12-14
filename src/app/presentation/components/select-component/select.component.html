@@ -1,0 +1,29 @@
+<label class="select-field">
+  @if (label()) {
+    <span class="select-field__label" [class.select-field__label--visually-hidden]="labelHidden()">
+      {{ label() }}
+    </span>
+  }
+
+  <span class="select-field__control" [class.select-field__control--compact]="compact()">
+    <select
+      class="select-field__native"
+      [class.select-field__native--compact]="compact()"
+      [value]="value()"
+      [disabled]="disabled()"
+      (change)="emitValue($event)"
+    >
+      @if (placeholder()) {
+        <option value="" disabled>{{ placeholder() }}</option>
+      }
+      @for (option of options(); track option.value) {
+        <option [value]="option.value" [disabled]="option.disabled">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m7 10 5 5 5-5" />
+    </svg>
+  </span>
+</label>
