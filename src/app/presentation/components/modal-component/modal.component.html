@@ -1,0 +1,24 @@
+<dialog
+  #dialog
+  class="confirmation-modal"
+  aria-label="Confirmación"
+  (cancel)="handleEscape($event)"
+  (click)="handleBackdropClick($event)"
+>
+  <div class="confirmation-modal__message">
+    <p>{{ message() }}</p>
+  </div>
+
+  <footer class="confirmation-modal__actions">
+    <app-button-component
+      [buttonText]="cancelText()"
+      buttonType="secondary"
+      (clicked)="cancelled.emit()"
+    />
+    <app-button-component
+      [buttonText]="confirmText()"
+      buttonType="primary"
+      (clicked)="confirmed.emit()"
+    />
+  </footer>
+</dialog>

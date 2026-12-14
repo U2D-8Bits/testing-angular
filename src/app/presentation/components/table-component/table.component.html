@@ -1,0 +1,116 @@
+<section class="data-table">
+  <header class="data-table__toolbar">
+    <app-input-component
+      class="data-table__search"
+      label="Buscar en la tabla"
+      type="search"
+      [labelHidden]="true"
+      [compact]="true"
+      [placeholder]="searchPlaceholder()"
+      [value]="searchTerm()"
+      (valueChange)="updateSearch($event)"
+    />
+
+    <app-button-component
+      class="data-table__add"
+      [buttonText]="addButtonText()"
+      buttonType="primary"
+      (clicked)="addRequested.emit()"
+    />
+  </header>
+
+  @if (columns().length > 0) {
+    <div class="data-table__scroll" role="region" aria-label="Tabla de resultados" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            @for (column of columns(); track column.key) {
+              <th scope="col">
+                <span>{{ column.label }}</span>
+                @if (column.tooltip) {
+                  <span class="data-table__info" [attr.title]="column.tooltip" aria-hidden="true"
+                    >i</span
+                  >
+                }
+              </th>
+            }
+            <th class="data-table__actions-heading" scope="col">
+              <span class="visually-hidden">Acciones</span>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of visibleRows(); track row) {
+            <tr>
+              @for (column of columns(); track column.key) {
+                <td>
+                  @if (column.avatar) {
+                    <span class="data-table__avatar">{{ row[column.key] ?? '—' }}</span>
+                  } @else {
+                    {{ row[column.key] ?? '—' }}
+                  }
+                </td>
+              }
+              <td class="data-table__actions-cell">
+                <app-context-menu-component
+                  class="data-table__row-action"
+                  [actions]="rowActions()"
+                  (selected)="emitRowAction(row, $event)"
+                />
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="data-table__empty" [attr.colspan]="columns().length + 1" role="status">
+                No hay resultados para mostrar.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="data-table__empty-state" role="status">Aún no se han configurado columnas.</p>
+  }
+
+  <footer class="data-table__footer">
+    <span class="data-table__result-count" aria-live="polite">
+      {{ filteredRows().length }}
+      {{ filteredRows().length === 1 ? 'resultado' : 'resultados' }}
+    </span>
+
+    <div class="data-table__pagination">
+      <app-select-component
+        class="data-table__page-size"
+        label="Filas por página"
+        [labelHidden]="true"
+        [compact]="true"
+        [options]="pageSizeSelectOptions()"
+        [value]="pageSize().toString()"
+        (valueChange)="updatePageSize($event)"
+      />
+
+      <span class="data-table__page-status"> {{ visiblePage() + 1 }} / {{ pageCount() }} </span>
+
+      <app-button-component
+        class="data-table__page-button"
+        buttonText="‹"
+        buttonType="secondary"
+        ariaLabel="Página anterior"
+        [compact]="true"
+        [isDisabled]="visiblePage() === 0"
+        (clicked)="goToPage(visiblePage() - 1)"
+      />
+      <app-button-component
+        class="data-table__page-button"
+        buttonText="›"
+        buttonType="secondary"
+        ariaLabel="Página siguiente"
+        [compact]="true"
+        [isDisabled]="visiblePage() >= pageCount() - 1"
+        (clicked)="goToPage(visiblePage() + 1)"
+      />
+    </div>
+  </footer>
+</section>

@@ -1,0 +1,65 @@
+:host {
+  display: contents;
+}
+
+.confirmation-modal {
+  width: min(568px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(19 25 37 / 24%);
+  color: #17191e;
+}
+
+.confirmation-modal::backdrop {
+  background: rgb(35 36 42 / 64%);
+  backdrop-filter: blur(1px);
+}
+
+.confirmation-modal__message {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  padding: 36px 38px;
+}
+
+.confirmation-modal__message p {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 21px);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.confirmation-modal__actions {
+  display: flex;
+  gap: 16px;
+  padding: 28px 38px;
+  border-top: 1px solid #e6e7ea;
+}
+
+.confirmation-modal__actions app-button-component {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .confirmation-modal__message {
+    min-height: 145px;
+    padding: 28px 22px;
+  }
+
+  .confirmation-modal__actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+    padding: 20px 22px;
+  }
+
+  .confirmation-modal__actions app-button-component {
+    width: 100%;
+  }
+}

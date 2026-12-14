@@ -1,0 +1,39 @@
+<div class="field">
+  <label class="field__label">
+    <span class="field__label-text" [class.field__label-text--visually-hidden]="labelHidden()">
+      {{ label() }}
+      @if (required()) {
+        <span class="field__required" aria-hidden="true">*</span>
+      }
+    </span>
+
+    <span class="field__control-wrapper">
+      @if (type() === 'search') {
+        <svg class="field__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+      }
+      <input
+        class="field__control"
+        [class.field__control--search]="type() === 'search'"
+        [class.field__control--compact]="compact()"
+        [id]="inputId() || null"
+        [type]="type()"
+        [placeholder]="placeholder()"
+        [value]="value()"
+        [required]="required()"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="errorMessage() ? 'true' : null"
+        [attr.aria-describedby]="errorMessage() && inputId() ? inputId() + '-error' : null"
+        (input)="emitValue($event)"
+      />
+    </span>
+  </label>
+
+  @if (errorMessage()) {
+    <span class="field__error" [id]="inputId() ? inputId() + '-error' : null" role="alert">
+      {{ errorMessage() }}
+    </span>
+  }
+</div>

@@ -1,0 +1,14 @@
+<button
+  class="button"
+  [class.button--primary]="buttonType() === 'primary'"
+  [class.button--secondary]="buttonType() === 'secondary'"
+  [class.button--compact]="compact()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-haspopup]="ariaHasPopup()"
+  [disabled]="isDisabled()"
+  type="button"
+  (click)="clicked.emit()"
+>
+  {{ buttonText() }}
+</button>
