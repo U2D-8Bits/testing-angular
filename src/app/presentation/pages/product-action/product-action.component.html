@@ -1,1 +1,95 @@
-<p>product-action works!</p>
+<main class="product-action-page">
+  <section class="product-action-card" aria-labelledby="product-action-title">
+    <header class="product-action__header">
+      <h1 id="product-action-title">Formulario de Registro</h1>
+    </header>
+
+    @if (errorSolicitud()) {
+      <p class="product-action__request-error" role="alert">{{ errorSolicitud() }}</p>
+    }
+
+    <form class="product-action__form" novalidate (submit)="enviarFormulario($event)">
+      <div class="product-action__fields">
+        <div class="product-action__field">
+          <app-input-component
+            inputId="product-id"
+            label="ID"
+            [value]="form.controls.id.value"
+            [required]="true"
+            [errorMessage]="obtenerErrorCampo('id')"
+            (valueChange)="actualizarCampo('id', $event)"
+            (blurred)="marcarVisitado('id')"
+          />
+          @if (verificandoId()) {
+            <span class="product-action__field-status" role="status">Verificando disponibilidad...</span>
+          }
+        </div>
+
+        <app-input-component
+          inputId="product-name"
+          label="Nombre"
+          [value]="form.controls.name.value"
+          [required]="true"
+          [errorMessage]="obtenerErrorCampo('name')"
+          (valueChange)="actualizarCampo('name', $event)"
+          (blurred)="marcarVisitado('name')"
+        />
+
+        <app-input-component
+          inputId="product-description"
+          label="Descripción"
+          [value]="form.controls.description.value"
+          [required]="true"
+          [errorMessage]="obtenerErrorCampo('description')"
+          (valueChange)="actualizarCampo('description', $event)"
+          (blurred)="marcarVisitado('description')"
+        />
+
+        <app-input-component
+          inputId="product-logo"
+          label="Logo"
+          [value]="form.controls.logo.value"
+          [required]="true"
+          [errorMessage]="obtenerErrorCampo('logo')"
+          (valueChange)="actualizarCampo('logo', $event)"
+          (blurred)="marcarVisitado('logo')"
+        />
+
+        <app-input-component
+          inputId="product-release-date"
+          label="Fecha Liberación"
+          type="date"
+          [value]="form.controls.date_release.value"
+          [required]="true"
+          [errorMessage]="obtenerErrorCampo('date_release')"
+          (valueChange)="actualizarCampo('date_release', $event)"
+          (blurred)="marcarVisitado('date_release')"
+        />
+
+        <app-input-component
+          inputId="product-revision-date"
+          label="Fecha Revisión"
+          type="date"
+          [value]="fechaRevision()"
+          [disabled]="true"
+        />
+      </div>
+
+      <footer class="product-action__buttons">
+        <app-button-component
+          class="product-action__reset"
+          buttonText="Reiniciar"
+          buttonType="secondary"
+          (clicked)="reiniciarFormulario()"
+        />
+        <app-button-component
+          class="product-action__submit"
+          buttonText="Enviar"
+          buttonType="primary"
+          buttonHtmlType="submit"
+          [isDisabled]="enviarDeshabilitado()"
+        />
+      </footer>
+    </form>
+  </section>
+</main>

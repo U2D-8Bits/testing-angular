@@ -23,6 +23,11 @@ export class ButtonComponent {
   public readonly buttonType = input<ButtonVariant>('primary');
 
   /**
+   * Tipo HTML del botón para permitir su uso en formularios.
+   */
+  public readonly buttonHtmlType = input<'button' | 'submit' | 'reset'>('button');
+
+  /**
    * Etiqueta accesible opcional para botones cuyo texto es un icono.
    */
   public readonly ariaLabel = input<string>('');

@@ -19,4 +19,12 @@ describe('ButtonComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should render the configured HTML button type', () => {
+    fixture.componentRef.setInput('buttonHtmlType', 'submit');
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(button.type).toBe('submit');
+  });
 });

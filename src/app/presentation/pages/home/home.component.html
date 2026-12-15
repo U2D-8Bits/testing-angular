@@ -3,5 +3,9 @@
 } @else if (cargando()) {
   <p class="home-state" role="status" aria-live="polite">Cargando productos financieros...</p>
 } @else {
-  <app-table-component [columns]="columnas" [rows]="filas()" />
+  <app-table-component
+    [columns]="columnas"
+    [rows]="filas()"
+    (addRequested)="agregarProducto()"
+  />
 }
