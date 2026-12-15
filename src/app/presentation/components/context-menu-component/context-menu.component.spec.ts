@@ -35,6 +35,10 @@ describe('ContextMenuComponent', () => {
     trigger.click();
     fixture.detectChanges();
 
+    const menu: HTMLElement = fixture.nativeElement.querySelector('[role="menu"]');
+    expect(getComputedStyle(menu).position).toBe('fixed');
+    expect(fixture.nativeElement.classList.contains('context-menu--open')).toBe(true);
+
     const editAction: HTMLButtonElement = fixture.nativeElement.querySelector('[role="menuitem"]');
     editAction.click();
 
