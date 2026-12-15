@@ -1,1 +1,1 @@
-export * from './iproducto-financiero.dapter';
+export * from './iproducto-financiero.adapter';
