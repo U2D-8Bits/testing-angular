@@ -23,6 +23,16 @@ export interface TableColumn {
    * Muestra el valor de la celda como una insignia circular.
    */
   readonly avatar?: boolean;
+
+  /**
+   * Renderiza el valor de la celda como URL de una imagen.
+   */
+  readonly image?: boolean;
+
+  /**
+   * Clave opcional de la fila con el texto alternativo de la imagen.
+   */
+  readonly imageAltKey?: string;
 }
 
 /**

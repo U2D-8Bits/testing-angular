@@ -1,40 +1,40 @@
 /**
- * Interface que representa el modelo de solicitud de un producto financiero 
+ * Modelo de aplicación para solicitar cambios en un producto financiero.
  */
 export class ProductoFinancieroRequestModel {
     /**
-     * id del producto financiero
+     * Identificador del producto financiero.
      */
     public id: string; 
 
     /**
-     * Nombre del producto financiero
+     * Nombre del producto financiero.
      */
     public name: string;
 
     /**
-     * Descripcion del producto financiero
+     * Descripción del producto financiero.
      */
     public description: string;
 
     /**
-     * logo del producto financiero
+     * Logo del producto financiero.
      */
     public logo: string;
 
     /**
-     * Fecha de release del producto financiero
+     * Fecha de liberación del producto financiero.
      */
     public date_release: Date;
     
     /**
-     * Fecha de revision del producto financiero
+     * Fecha de revisión del producto financiero.
      */
     public date_revision: Date;
 
     /**
-     * Constructor de entidad
-     * @param datos {ProductoFinancieroRequestModel} datos del producto 
+     * Crea el modelo de solicitud.
+     * @param datos {Partial<ProductoFinancieroRequestModel>} Datos iniciales del producto.
      */
     public constructor(datos: Partial<ProductoFinancieroRequestModel>) {
         const VALOR_STRING_DEFECTO = '';
