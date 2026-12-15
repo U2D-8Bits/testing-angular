@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.home-state {
+  margin: 0;
+  padding: 28px 20px;
+  border: 1px solid #e6e8ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #555d6b;
+  font-size: 14px;
+  text-align: center;
+}
+
+.home-state--error {
+  border-color: #efcaca;
+  background: #fff7f7;
+  color: #bd4141;
+}
