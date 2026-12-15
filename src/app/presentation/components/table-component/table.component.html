@@ -1,4 +1,3 @@
-<section class="data-table">
   <header class="data-table__toolbar">
     <app-input-component
       class="data-table__search"
@@ -18,14 +17,14 @@
       (clicked)="addRequested.emit()"
     />
   </header>
-
+<section class="data-table">
   @if (columns().length > 0) {
     <div class="data-table__scroll" role="region" aria-label="Tabla de resultados" tabindex="0">
       <table>
-        <thead>
+        <thead class="data-table__head">
           <tr>
             @for (column of columns(); track column.key) {
-              <th scope="col">
+              <th scope="col" [attr.data-column]="column.key">
                 <span>{{ column.label }}</span>
                 @if (column.tooltip) {
                   <span class="data-table__info" [attr.title]="column.tooltip" aria-hidden="true"
@@ -42,10 +41,16 @@
 
         <tbody>
           @for (row of visibleRows(); track row) {
-            <tr>
+            <tr class="data-table__row">
               @for (column of columns(); track column.key) {
-                <td>
-                  @if (column.avatar) {
+                <td [attr.data-column]="column.key" [attr.data-label]="column.label">
+                  @if (column.image) {
+                    <app-logo-component
+                      [imageSrc]="row[column.key]"
+                      [imageAlt]="'Logo de ' + (row[column.imageAltKey ?? 'name'] ?? column.label)"
+                      [brandName]="''"
+                    />
+                  } @else if (column.avatar) {
                     <span class="data-table__avatar">{{ row[column.key] ?? '—' }}</span>
                   } @else {
                     {{ row[column.key] ?? '—' }}
@@ -61,7 +66,7 @@
               </td>
             </tr>
           } @empty {
-            <tr>
+            <tr class="data-table__empty-row">
               <td class="data-table__empty" [attr.colspan]="columns().length + 1" role="status">
                 No hay resultados para mostrar.
               </td>
@@ -89,27 +94,6 @@
         [options]="pageSizeSelectOptions()"
         [value]="pageSize().toString()"
         (valueChange)="updatePageSize($event)"
-      />
-
-      <span class="data-table__page-status"> {{ visiblePage() + 1 }} / {{ pageCount() }} </span>
-
-      <app-button-component
-        class="data-table__page-button"
-        buttonText="‹"
-        buttonType="secondary"
-        ariaLabel="Página anterior"
-        [compact]="true"
-        [isDisabled]="visiblePage() === 0"
-        (clicked)="goToPage(visiblePage() - 1)"
-      />
-      <app-button-component
-        class="data-table__page-button"
-        buttonText="›"
-        buttonType="secondary"
-        ariaLabel="Página siguiente"
-        [compact]="true"
-        [isDisabled]="visiblePage() >= pageCount() - 1"
-        (clicked)="goToPage(visiblePage() + 1)"
       />
     </div>
   </footer>

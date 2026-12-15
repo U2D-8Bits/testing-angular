@@ -50,6 +50,22 @@ describe('TableComponent', () => {
     expect(body.textContent).not.toContain('Tarjeta Oro');
   });
 
+  it('should render image columns with the reusable logo component', () => {
+    fixture.componentRef.setInput('columns', [
+      { key: 'logo', label: 'Logo', image: true, imageAltKey: 'name' },
+    ]);
+    fixture.componentRef.setInput('rows', [
+      { logo: 'https://example.test/logo.png', name: 'Tarjeta Oro' },
+    ]);
+    fixture.detectChanges();
+
+    const logo: HTMLElement = fixture.nativeElement.querySelector('app-logo-component');
+    const image: HTMLImageElement | null = logo.querySelector('img');
+
+    expect(image?.getAttribute('src')).toBe('https://example.test/logo.png');
+    expect(image?.alt).toBe('Logo de Tarjeta Oro');
+  });
+
   it('should paginate rows and emit the add request', () => {
     const addRequested = vi.fn();
     component.addRequested.subscribe(addRequested);
