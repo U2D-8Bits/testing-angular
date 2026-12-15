@@ -44,4 +44,14 @@ describe('InputComponent', () => {
 
     expect(emittedValues).toEqual(['Tarjeta Oro']);
   });
+
+  it('should emit when the field loses focus', () => {
+    const blurred = vi.fn();
+    component.blurred.subscribe(blurred);
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    input.dispatchEvent(new Event('blur'));
+
+    expect(blurred).toHaveBeenCalledOnce();
+  });
 });

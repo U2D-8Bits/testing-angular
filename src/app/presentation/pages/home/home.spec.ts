@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { IProductoFinancieroInteractor } from '@application';
-import { ProductoFinancieroResponseModel } from '@domain';
+import { ProductoFinancieroResponseModel, RoutesEnum } from '@domain';
 import { NEVER, of, throwError, type Observable } from 'rxjs';
 import { HomeComponent } from './home.component';
 
@@ -18,6 +19,7 @@ describe('HomeComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
       providers: [
+        provideRouter([]),
         {
           provide: IProductoFinancieroInteractor,
           useValue: interactorMock,
@@ -83,5 +85,17 @@ describe('HomeComponent', () => {
       'Servicio no disponible',
     );
     expect(fixture.nativeElement.querySelector('app-table-component')).toBeNull();
+  });
+
+  it('should navigate to the product registration form when add is requested', async () => {
+    await renderHome();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const addButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.data-table__add button');
+
+    addButton.click();
+
+    expect(navigate).toHaveBeenCalledWith(['/', RoutesEnum.PRODUCT_ACTION]);
   });
 });

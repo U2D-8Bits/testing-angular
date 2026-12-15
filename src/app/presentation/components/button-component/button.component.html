@@ -7,7 +7,7 @@
   [attr.aria-expanded]="expanded()"
   [attr.aria-haspopup]="ariaHasPopup()"
   [disabled]="isDisabled()"
-  type="button"
+  [type]="buttonHtmlType()"
   (click)="clicked.emit()"
 >
   {{ buttonText() }}

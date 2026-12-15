@@ -27,6 +27,7 @@
         [attr.aria-invalid]="errorMessage() ? 'true' : null"
         [attr.aria-describedby]="errorMessage() && inputId() ? inputId() + '-error' : null"
         (input)="emitValue($event)"
+        (blur)="blurred.emit()"
       />
     </span>
   </label>

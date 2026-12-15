@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { IProductoFinancieroInteractor } from '@application';
-import type { ProductoFinancieroResponseModel, TableColumn, TableRow } from '@domain';
+import { RoutesEnum, type ProductoFinancieroResponseModel, type TableColumn, type TableRow } from '@domain';
 import { catchError, map, of, startWith } from 'rxjs';
 import { TableComponent } from '../../components';
 
@@ -23,6 +24,7 @@ const ESTADO_INICIAL_PRODUCTOS = {
 })
 export class HomeComponent {
   private readonly interactor = inject(IProductoFinancieroInteractor);
+  private readonly router = inject(Router);
 
   private readonly estadoProductos = toSignal(
     this.interactor.getProductosFinancieros().pipe(
@@ -72,6 +74,13 @@ export class HomeComponent {
       date_revision: this.formatearFecha(producto.date_revision),
     })),
   );
+
+  /**
+   * Navega al formulario para registrar un producto financiero.
+   */
+  protected agregarProducto(): void {
+    void this.router.navigate(['/', RoutesEnum.PRODUCT_ACTION]);
+  }
 
   /**
    * Convierte una fecha del modelo al formato día/mes/año usando UTC.

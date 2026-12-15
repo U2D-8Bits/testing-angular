@@ -67,6 +67,11 @@ export class InputComponent {
   public readonly valueChange = output<string>();
 
   /**
+   * Evento emitido cuando el campo pierde el foco.
+   */
+  public readonly blurred = output<void>();
+
+  /**
    * Emite el valor nuevo del campo al componente padre.
    * @param event {Event} Evento de entrada emitido por el elemento HTML.
    */
