@@ -1,4 +1,11 @@
+:host {
+  display: block;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
 .topbar {
+  width: 100%;
   min-height: 50px;
   display: flex;
   align-items: center;
