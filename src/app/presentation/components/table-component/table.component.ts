@@ -9,13 +9,14 @@ import type {
 import { ButtonComponent } from '../button-component/button.component';
 import { ContextMenuComponent } from '../context-menu-component/context-menu.component';
 import { InputComponent } from '../input-component/input.component';
+import { LogoComponent } from '../logo-component/logo.component';
 import { SelectComponent } from '../select-component/select.component';
 
 /**
  * Tabla presentacional con búsqueda, paginación y acciones notificadas al padre.
  */
 @Component({
-  imports: [ButtonComponent, ContextMenuComponent, InputComponent, SelectComponent],
+  imports: [ButtonComponent, ContextMenuComponent, InputComponent, LogoComponent, SelectComponent],
   selector: 'app-table-component',
   templateUrl: './table.component.html',
   styleUrl: './table.component.css',
@@ -126,13 +127,5 @@ export class TableComponent {
    */
   protected emitRowAction(row: TableRow, action: ContextMenuAction): void {
     this.rowActionRequested.emit({ row, action });
-  }
-
-  /**
-   * Cambia a una página válida dentro de los resultados filtrados.
-   * @param page {number} Índice de página basado en cero.
-   */
-  protected goToPage(page: number): void {
-    this.currentPage.set(Math.max(0, Math.min(page, this.pageCount() - 1)));
   }
 }
