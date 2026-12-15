@@ -1,4 +1,4 @@
-<div class="context-menu">
+<div #menuTrigger class="context-menu">
   <app-button-component
     buttonText="⋮"
     buttonType="secondary"
@@ -17,7 +17,14 @@
       (click)="closeMenu()"
     ></button>
 
-    <div class="context-menu__list" role="menu" (keydown.escape)="closeMenu()">
+    <div
+      class="context-menu__list"
+      role="menu"
+      [style.top.px]="menuPosition().top"
+      [style.left.px]="menuPosition().left"
+      [style.width.px]="menuPosition().width"
+      (keydown.escape)="closeMenu()"
+    >
       @for (action of actions(); track action.id) {
         <button
           class="context-menu__item"

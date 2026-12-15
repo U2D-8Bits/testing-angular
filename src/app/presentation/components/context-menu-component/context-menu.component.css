@@ -4,6 +4,10 @@
   z-index: 1;
 }
 
+:host(.context-menu--open) {
+  z-index: 1000;
+}
+
 .context-menu {
   position: relative;
 }
@@ -18,13 +22,16 @@
 }
 
 .context-menu__list {
-  position: absolute;
+  position: fixed;
   z-index: 2;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 168px;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
   display: grid;
   padding: 5px;
+  overflow-y: auto;
   border: 1px solid #e3e6eb;
   border-radius: 7px;
   background: #fff;
