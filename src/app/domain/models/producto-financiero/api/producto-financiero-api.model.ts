@@ -1,5 +1,5 @@
 /**
- * Contrato HTTP de producto financiero usado por el backend.
+ * Modelo del producto financiero con los nombres y fechas utilizados por la API.
  */
 export interface ProductoFinancieroApiProductModel {
   /**
@@ -32,4 +32,3 @@ export interface ProductoFinancieroApiProductModel {
    */
   readonly date_revision: string;
 }
-

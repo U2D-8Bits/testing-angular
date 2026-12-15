@@ -6,10 +6,8 @@ import {
   ProductoFinancieroResponseEntity,
 } from '@domain';
 import { catchError, map, Observable, throwError } from 'rxjs';
-import { IProductoFinancieroAdapter } from '@application';
+import { IProductoFinancieroAdapter, ProductoFinancieroApiMapper } from '@application';
 import { environment } from '@environment';
-import { ProductoFinancieroApiMapper } from './producto-financiero-api.mapper';
-import { ProductoFinancieroApiProductModel } from './producto-financiero-api.model';
 
 /**
  * Implementación HTTP del adaptador para las operaciones de productos financieros.
@@ -27,7 +25,7 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
    */
   public getProductosFinancieros(): Observable<ProductoFinancieroResponseEntity[]> {
     return this.httpClient.get<unknown>(this.baseUrl, { headers: this.headers }).pipe(
-      map((respuesta) => this.mapearListaProductos(respuesta)),
+      map((respuesta) => this.apiMapper.toEntities(respuesta)),
       catchError((error: unknown) => this.mapearError(error)),
     );
   }
@@ -46,7 +44,7 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
         observe: 'response',
       })
       .pipe(
-        map((respuesta) => this.mapearProductoMutado(respuesta, 'POST')),
+        map((respuesta) => this.procesarRespuestaMutacion(respuesta, 'POST')),
         catchError((error: unknown) => this.mapearError(error)),
       );
   }
@@ -65,7 +63,7 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
         observe: 'response',
       })
       .pipe(
-        map((respuesta) => this.mapearProductoMutado(respuesta, 'PUT')),
+        map((respuesta) => this.procesarRespuestaMutacion(respuesta, 'PUT')),
         catchError((error: unknown) => this.mapearError(error)),
       );
   }
@@ -95,29 +93,14 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
   }
 
   /**
-   * Valida y mapea la lista devuelta por el endpoint de consulta.
-   * @param respuesta {unknown} Cuerpo JSON recibido desde el backend.
-   * @returns {ProductoFinancieroResponseEntity[]} Entidades de productos mapeadas.
-   */
-  private mapearListaProductos(respuesta: unknown): ProductoFinancieroResponseEntity[] {
-    if (!Array.isArray(respuesta)) {
-      throw new Error('La respuesta del backend no contiene una lista de productos válida.');
-    }
-
-    return respuesta.map((producto: unknown) =>
-      this.apiMapper.toEntity(this.validarProductoApi(producto)),
-    );
-  }
-
-  /**
-   * Valida la respuesta de creación o actualización y extrae el producto único.
+   * Gestiona el estado parcial HTTP y delega el mapeo del cuerpo al mapper de aplicación.
    * @param respuesta {HttpResponse<unknown>} Respuesta HTTP recibida del backend.
-   * @param metodo {string} Método HTTP que produjo la respuesta.
+   * @param metodo {'POST' | 'PUT'} Método HTTP que produjo la respuesta.
    * @returns {ProductoFinancieroResponseEntity} Entidad del producto creado o actualizado.
    */
-  private mapearProductoMutado(
+  private procesarRespuestaMutacion(
     respuesta: HttpResponse<unknown>,
-    metodo: string,
+    metodo: 'POST' | 'PUT',
   ): ProductoFinancieroResponseEntity {
     if (respuesta.status === 206) {
       throw new ExcepcionClienteError(
@@ -131,46 +114,7 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
       );
     }
 
-    if (!Array.isArray(respuesta.body) || respuesta.body.length !== 1) {
-      throw new Error(`La respuesta ${metodo} del backend debe contener un producto.`);
-    }
-
-    return this.apiMapper.toEntity(this.validarProductoApi(respuesta.body[0]));
-  }
-
-  /**
-   * Comprueba que un valor cumpla el contrato HTTP de producto.
-   * @param valor {unknown} Valor recibido desde el backend.
-   * @returns {ProductoFinancieroApiProductModel} Registro validado del backend.
-   */
-  private validarProductoApi(valor: unknown): ProductoFinancieroApiProductModel {
-    if (
-      typeof valor !== 'object' ||
-      valor === null ||
-      !('id' in valor) ||
-      !('name' in valor) ||
-      !('description' in valor) ||
-      !('logo' in valor) ||
-      !('date_release' in valor) ||
-      !('date_revision' in valor) ||
-      typeof valor.id !== 'string' ||
-      typeof valor.name !== 'string' ||
-      typeof valor.description !== 'string' ||
-      typeof valor.logo !== 'string' ||
-      typeof valor.date_release !== 'string' ||
-      typeof valor.date_revision !== 'string'
-    ) {
-      throw new Error('La respuesta del backend contiene un producto financiero inválido.');
-    }
-
-    return {
-      id: valor.id,
-      name: valor.name,
-      description: valor.description,
-      logo: valor.logo,
-      date_release: valor.date_release,
-      date_revision: valor.date_revision,
-    };
+    return this.apiMapper.toMutationEntity(respuesta.body, metodo);
   }
 
   /**
