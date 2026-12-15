@@ -1,1 +1,7 @@
-<app-table-component/>
+@if (mensajeError()) {
+  <p class="home-state home-state--error" role="alert">{{ mensajeError() }}</p>
+} @else if (cargando()) {
+  <p class="home-state" role="status" aria-live="polite">Cargando productos financieros...</p>
+} @else {
+  <app-table-component [columns]="columnas" [rows]="filas()" />
+}
