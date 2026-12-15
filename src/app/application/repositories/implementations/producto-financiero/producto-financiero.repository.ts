@@ -1,9 +1,12 @@
 import { inject, Injectable } from "@angular/core";
-import { ProductoFinancieroRequestModel, ProductoFinancieroResponseModel, RespuestaEntity } from "@domain";
+import { ProductoFinancieroRequestModel, ProductoFinancieroResponseModel } from '@domain';
 import { map, Observable } from "rxjs";
 import { IProductoFinancieroRepository } from "../../contracts";
 import { IProductoFinancieroAdapter } from "../../../adapters";
-import { ProductoFinancieroRequestMapper, ProductoFinancieroResponseMapper } from "../../../mappers";
+import {
+  ProductoFinancieroRequestMapper,
+  ProductoFinancieroResponseMapper,
+} from '../../../mappers';
 
 /**
  * Implementación del repositorio para la gestión de productos financieros.
@@ -22,12 +25,8 @@ export class ProductoFinancieroRepository implements IProductoFinancieroReposito
      */
     public getProductosFinancieros(): Observable<ProductoFinancieroResponseModel[]> {
         return this.productoFinancieroAdapter.getProductosFinancieros().pipe(
-            map((respuesta) =>
-                this.procesarRespuesta(respuesta, (datos) =>
-                    (datos ?? []).map((producto) =>
-                        this.productoFinancieroResponseMapper.mapFrom(producto)
-                    )
-                )
+            map((entidades) =>
+                entidades.map((producto) => this.productoFinancieroResponseMapper.mapFrom(producto))
             )
         );
     }
@@ -41,11 +40,7 @@ export class ProductoFinancieroRepository implements IProductoFinancieroReposito
         const bodyEntity = this.productoFinancieroRequestMapper.mapTo(body);
 
         return this.productoFinancieroAdapter.postProductoFinanciero(bodyEntity).pipe(
-            map((respuesta) =>
-                this.procesarRespuesta(respuesta, (datos) =>
-                    this.productoFinancieroResponseMapper.mapFrom(datos)
-                )
-            )
+            map((respuesta) => this.productoFinancieroResponseMapper.mapFrom(respuesta))
         );
     }
 
@@ -58,11 +53,7 @@ export class ProductoFinancieroRepository implements IProductoFinancieroReposito
         const bodyEntity = this.productoFinancieroRequestMapper.mapTo(body);
 
         return this.productoFinancieroAdapter.putProductoFinanciero(bodyEntity).pipe(
-            map((respuesta) =>
-                this.procesarRespuesta(respuesta, (datos) =>
-                    this.productoFinancieroResponseMapper.mapFrom(datos)
-                )
-            )
+            map((respuesta) => this.productoFinancieroResponseMapper.mapFrom(respuesta))
         );
     }
 
@@ -72,11 +63,7 @@ export class ProductoFinancieroRepository implements IProductoFinancieroReposito
      * @returns {Observable<string>} Observable con el mensaje de confirmación de la eliminación.
      */
     public deleteProductoFinanciero(id: string): Observable<string> {
-        return this.productoFinancieroAdapter.deleteProductoFinanciero(id).pipe(
-            map((respuesta) =>
-                this.procesarRespuesta(respuesta, (datos) => datos ?? respuesta.Mensaje)
-            )
-        );
+        return this.productoFinancieroAdapter.deleteProductoFinanciero(id);
     }
 
     /**
@@ -85,27 +72,6 @@ export class ProductoFinancieroRepository implements IProductoFinancieroReposito
      * @returns {Observable<boolean>} Observable que indica si el producto financiero existe.
      */
     public getProductoFinanciero(id: string): Observable<boolean> {
-        return this.productoFinancieroAdapter.getProductoFinanciero(id).pipe(
-            map((respuesta) =>
-                this.procesarRespuesta(respuesta, (datos) => Boolean(datos))
-            )
-        );
-    }
-
-    /**
-     * Valida que la respuesta del adaptador sea exitosa y transforma sus datos al tipo de salida esperado.
-     * @param respuesta {RespuestaEntity<TEntrada>} Respuesta envuelta proveniente del adaptador.
-     * @param mapearDatos {(datos: TEntrada) => TSalida} Función encargada de mapear la entidad de respuesta al modelo correspondiente.
-     * @returns {TSalida} Datos procesados y mapeados al modelo de salida.
-     */
-    private procesarRespuesta<TEntrada, TSalida>(
-        respuesta: RespuestaEntity<TEntrada>,
-        mapearDatos: (datos: TEntrada) => TSalida
-    ): TSalida {
-        if (!respuesta.esExitoso) {
-            throw new Error(respuesta.Mensaje || 'Ocurrió un error al procesar la solicitud.');
-        }
-
-        return mapearDatos(respuesta.Datos);
+        return this.productoFinancieroAdapter.getProductoFinanciero(id);
     }
 }
