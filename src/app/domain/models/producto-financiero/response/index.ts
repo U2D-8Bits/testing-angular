@@ -1,1 +1,1 @@
-export * from './producto-financiero-response.interface';
+export * from './producto-financiero-response.model';
