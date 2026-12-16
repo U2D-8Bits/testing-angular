@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 import {
   NonNullableFormBuilder,
   Validators,
@@ -8,10 +16,14 @@ import {
   type ValidatorFn,
 } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { IProductoFinancieroInteractor } from '@application';
-import { ProductoFinancieroRequestModel, RoutesEnum } from '@domain';
-import { catchError, finalize, map, of, switchMap, timer } from 'rxjs';
+import {
+  ProductoFinancieroRequestModel,
+  RoutesEnum,
+  type ProductoFinancieroResponseModel,
+} from '@domain';
+import { catchError, finalize, map, of, Subscription, switchMap, timer } from 'rxjs';
 import { ButtonComponent } from '../../components/button-component/button.component';
 import { InputComponent } from '../../components/input-component/input.component';
 
@@ -30,10 +42,18 @@ type ProductActionField = 'id' | 'name' | 'description' | 'logo' | 'date_release
   templateUrl: './product-action.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductActionComponent {
+export class ProductActionComponent implements OnInit, OnDestroy {
   private readonly interactor = inject(IProductoFinancieroInteractor);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly idEdicion = this.route.snapshot.paramMap.get('id');
+  private readonly suscripciones = new Subscription();
+
+  protected readonly modoEdicion = signal(this.idEdicion !== null);
+  protected readonly cargandoProducto = signal(false);
+  protected readonly errorCargaProducto = signal<string | null>(null);
+  private readonly productoOriginal = signal<ProductoFinancieroResponseModel | null>(null);
 
   private readonly validarDisponibilidadId: AsyncValidatorFn = (control: AbstractControl) => {
     const id = String(control.value ?? '').trim();
@@ -58,10 +78,13 @@ export class ProductActionComponent {
    * Formulario tipado para crear un producto financiero.
    */
   public readonly form = this.formBuilder.group({
-    id: this.formBuilder.control('', {
-      validators: [this.validarLongitudTexto(3, 10)],
-      asyncValidators: [this.validarDisponibilidadId],
-    }),
+    id: this.formBuilder.control(
+      { value: '', disabled: this.modoEdicion() },
+      {
+        validators: [this.validarLongitudTexto(3, 10)],
+        asyncValidators: [this.validarDisponibilidadId],
+      },
+    ),
     name: this.formBuilder.control('', {
       validators: [this.validarLongitudTexto(5, 100)],
     }),
@@ -79,6 +102,9 @@ export class ProductActionComponent {
   private readonly estadoFormulario = toSignal(this.form.statusChanges, {
     initialValue: this.form.status,
   });
+  private readonly estadoInteraccion = toSignal(this.form.valueChanges, {
+    initialValue: this.form.getRawValue(),
+  });
   private readonly fechaLiberacion = toSignal(this.form.controls.date_release.valueChanges, {
     initialValue: this.form.controls.date_release.value,
   });
@@ -92,9 +118,41 @@ export class ProductActionComponent {
   });
   protected readonly enviando = signal(false);
   protected readonly errorSolicitud = signal<string | null>(null);
-  protected readonly enviarDeshabilitado = computed(
-    () => this.estadoFormulario() !== 'VALID' || this.enviando(),
-  );
+  protected readonly reiniciarDeshabilitado = computed(() => {
+    this.estadoInteraccion();
+    return (
+      this.form.pristine ||
+      this.cargandoProducto() ||
+      this.enviando() ||
+      this.errorCargaProducto() !== null
+    );
+  });
+  protected readonly enviarDeshabilitado = computed(() => {
+    this.estadoInteraccion();
+    return (
+      this.form.pristine ||
+      this.estadoFormulario() !== 'VALID' ||
+      this.enviando() ||
+      this.cargandoProducto() ||
+      this.errorCargaProducto() !== null
+    );
+  });
+
+  /**
+   * Inicia la carga del producto cuando la página se abre en modo edición.
+   */
+  public ngOnInit(): void {
+    if (this.idEdicion) {
+      this.cargarProducto(this.idEdicion);
+    }
+  }
+
+  /**
+   * Cancela las peticiones y suscripciones iniciadas por el componente.
+   */
+  public ngOnDestroy(): void {
+    this.suscripciones.unsubscribe();
+  }
 
   /**
    * Actualiza un campo del formulario y marca la interacción como modificada.
@@ -160,13 +218,20 @@ export class ProductActionComponent {
    * Restablece los valores, errores y estados de interacción del formulario.
    */
   protected reiniciarFormulario(): void {
-    this.form.reset({
-      id: '',
-      name: '',
-      description: '',
-      logo: '',
-      date_release: '',
-    });
+    const producto = this.productoOriginal();
+    if (this.modoEdicion() && producto) {
+      this.form.reset(this.obtenerValoresFormulario(producto));
+      this.form.controls.id.disable({ emitEvent: false });
+    } else {
+      this.form.reset({
+        id: '',
+        name: '',
+        description: '',
+        logo: '',
+        date_release: '',
+      });
+    }
+
     this.errorSolicitud.set(null);
   }
 
@@ -200,15 +265,66 @@ export class ProductActionComponent {
 
     this.errorSolicitud.set(null);
     this.enviando.set(true);
-    this.interactor
-      .postProductoFinanciero(request)
-      .pipe(finalize(() => this.enviando.set(false)))
-      .subscribe({
+    const operacion = this.modoEdicion()
+      ? this.interactor.putProductoFinanciero(request)
+      : this.interactor.postProductoFinanciero(request);
+
+    this.suscripciones.add(
+      operacion.pipe(finalize(() => this.enviando.set(false))).subscribe({
         next: () => {
           void this.router.navigate(['/', RoutesEnum.HOME]);
         },
         error: (error: unknown) => this.errorSolicitud.set(this.obtenerMensajeError(error)),
-      });
+      }),
+    );
+  }
+
+  /**
+   * Busca y carga los datos del producto que corresponde al identificador de la ruta.
+   * @param id {string} Identificador del producto que se editará.
+   */
+  private cargarProducto(id: string): void {
+    this.cargandoProducto.set(true);
+    this.suscripciones.add(
+      this.interactor
+        .getProductosFinancieros()
+        .pipe(finalize(() => this.cargandoProducto.set(false)))
+        .subscribe({
+          next: (productos) => {
+            const producto = productos.find((item) => item.id === id);
+            if (!producto) {
+              this.errorCargaProducto.set('No se encontró el producto que deseas editar.');
+              return;
+            }
+
+            this.productoOriginal.set(producto);
+            this.form.reset(this.obtenerValoresFormulario(producto));
+            this.form.controls.id.disable({ emitEvent: false });
+          },
+          error: (error: unknown) => this.errorCargaProducto.set(this.obtenerMensajeError(error)),
+        }),
+    );
+  }
+
+  /**
+   * Prepara los valores del producto para cargarlos en el formulario.
+   * @param producto {ProductoFinancieroResponseModel} Producto original recibido de la aplicación.
+   * @returns {{ id: string; name: string; description: string; logo: string; date_release: string }} Valores compatibles con el formulario.
+   */
+  private obtenerValoresFormulario(producto: ProductoFinancieroResponseModel): {
+    id: string;
+    name: string;
+    description: string;
+    logo: string;
+    date_release: string;
+  } {
+    return {
+      id: producto.id,
+      name: producto.name,
+      description: producto.description,
+      logo: producto.logo,
+      date_release: this.formatearFechaInput(producto.date_release),
+    };
   }
 
   /**
@@ -261,6 +377,19 @@ export class ProductActionComponent {
   private convertirFechaLocal(fechaIso: string): Date {
     const [anio, mes, dia] = fechaIso.split('-').map(Number);
     return new Date(anio, mes - 1, dia);
+  }
+
+  /**
+   * Formatea una fecha local para asignarla a un campo HTML de tipo date.
+   * @param fecha {Date} Fecha que se mostrará en el formulario.
+   * @returns {string} Fecha en formato YYYY-MM-DD.
+   */
+  private formatearFechaInput(fecha: Date): string {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+
+    return `${anio}-${mes}-${dia}`;
   }
 
   /**

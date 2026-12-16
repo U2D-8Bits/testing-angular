@@ -1,9 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { IProductoFinancieroInteractor } from '@application';
-import { RoutesEnum, type ProductoFinancieroResponseModel, type TableColumn, type TableRow } from '@domain';
-import { catchError, map, of, startWith } from 'rxjs';
+import {
+  RoutesEnum,
+  type ProductoFinancieroResponseModel,
+  type TableColumn,
+  type TableRow,
+  type TableRowActionRequest,
+} from '@domain';
+import { catchError, map, of, Subscription } from 'rxjs';
 import { TableComponent } from '../../components';
 
 const ESTADO_INICIAL_PRODUCTOS = {
@@ -22,24 +35,11 @@ const ESTADO_INICIAL_PRODUCTOS = {
   templateUrl: './home.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit, OnDestroy {
   private readonly interactor = inject(IProductoFinancieroInteractor);
   private readonly router = inject(Router);
-
-  private readonly estadoProductos = toSignal(
-    this.interactor.getProductosFinancieros().pipe(
-      map((productos) => ({ productos, cargando: false, error: null })),
-      catchError((error: unknown) =>
-        of({
-          productos: [] as ProductoFinancieroResponseModel[],
-          cargando: false,
-          error: this.obtenerMensajeError(error),
-        }),
-      ),
-      startWith(ESTADO_INICIAL_PRODUCTOS),
-    ),
-    { initialValue: ESTADO_INICIAL_PRODUCTOS },
-  );
+  private readonly suscripciones = new Subscription();
+  private readonly estadoProductos = signal(ESTADO_INICIAL_PRODUCTOS);
 
   /**
    * Columnas que muestran los datos principales del producto financiero.
@@ -67,6 +67,7 @@ export class HomeComponent {
    */
   protected readonly filas = computed<readonly TableRow[]>(() =>
     this.estadoProductos().productos.map((producto) => ({
+      id: producto.id,
       logo: producto.logo,
       name: producto.name,
       description: producto.description,
@@ -76,10 +77,51 @@ export class HomeComponent {
   );
 
   /**
+   * Inicia la carga de productos cuando Angular inicializa la página.
+   */
+  public ngOnInit(): void {
+    this.suscripciones.add(
+      this.interactor
+        .getProductosFinancieros()
+        .pipe(
+          map((productos) => ({ productos, cargando: false, error: null })),
+          catchError((error: unknown) =>
+            of({
+              productos: [] as ProductoFinancieroResponseModel[],
+              cargando: false,
+              error: this.obtenerMensajeError(error),
+            }),
+          ),
+        )
+        .subscribe((estado) => this.estadoProductos.set(estado)),
+    );
+  }
+
+  /**
+   * Libera las suscripciones iniciadas por la página.
+   */
+  public ngOnDestroy(): void {
+    this.suscripciones.unsubscribe();
+  }
+
+  /**
    * Navega al formulario para registrar un producto financiero.
    */
   protected agregarProducto(): void {
     void this.router.navigate(['/', RoutesEnum.PRODUCT_ACTION]);
+  }
+
+  /**
+   * Abre el formulario de edición para la fila seleccionada.
+   * @param solicitud {TableRowActionRequest} Acción y fila seleccionadas en la tabla.
+   */
+  protected manejarAccionFila(solicitud: TableRowActionRequest): void {
+    const id = solicitud.row['id'];
+    if (solicitud.action.id !== 'edit' || typeof id !== 'string') {
+      return;
+    }
+
+    void this.router.navigate(['/', RoutesEnum.PRODUCT_ACTION, id]);
   }
 
   /**

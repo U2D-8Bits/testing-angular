@@ -7,5 +7,6 @@
     [columns]="columnas"
     [rows]="filas()"
     (addRequested)="agregarProducto()"
+    (rowActionRequested)="manejarAccionFila($event)"
   />
 }
