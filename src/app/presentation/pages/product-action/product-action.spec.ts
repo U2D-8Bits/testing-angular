@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IProductoFinancieroInteractor } from '@application';
-import { ProductoFinancieroRequestModel, ProductoFinancieroResponseModel } from '@domain';
+import {
+  ProductoFinancieroRequestModel,
+  ProductoFinancieroResponseModel,
+  RoutesEnum,
+} from '@domain';
 import { Observable, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProductActionComponent } from './product-action.component';
@@ -13,9 +17,7 @@ describe('ProductActionComponent', () => {
 
   const interactorMock = {
     getProductoFinanciero: vi.fn((id: string) => of(false)),
-    getProductosFinancieros: vi.fn(
-      (): Observable<ProductoFinancieroResponseModel[]> => of([]),
-    ),
+    getProductosFinancieros: vi.fn((): Observable<ProductoFinancieroResponseModel[]> => of([])),
     postProductoFinanciero: vi.fn((_request: ProductoFinancieroRequestModel) =>
       of(new ProductoFinancieroResponseModel({ id: 'prd-01' })),
     ),
@@ -73,14 +75,25 @@ describe('ProductActionComponent', () => {
   });
 
   it('should start with both buttons disabled while the form is pristine', () => {
-    const resetButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.product-action__reset button');
-    const submitButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.product-action__submit button');
+    const resetButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.product-action__reset button',
+    );
+    const submitButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.product-action__submit button',
+    );
 
     expect(component).toBeTruthy();
     expect(resetButton.disabled).toBe(true);
     expect(submitButton.disabled).toBe(true);
+  });
+
+  it('should navigate back to the product table', () => {
+    const backButton: HTMLButtonElement =
+      fixture.nativeElement.querySelector('.product-action__back');
+
+    backButton.click();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/', RoutesEnum.HOME]);
   });
 
   it('should enable reset after a change and disable both buttons again after resetting', () => {
@@ -89,10 +102,12 @@ describe('ProductActionComponent', () => {
     nameInput.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
 
-    const resetButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.product-action__reset button');
-    const submitButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.product-action__submit button');
+    const resetButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.product-action__reset button',
+    );
+    const submitButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.product-action__submit button',
+    );
 
     expect(resetButton.disabled).toBe(false);
     expect(submitButton.disabled).toBe(true);
@@ -191,8 +206,9 @@ describe('ProductActionComponent', () => {
     component.form.controls.name.markAsDirty();
     fixture.detectChanges();
 
-    const resetButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.product-action__reset button');
+    const resetButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.product-action__reset button',
+    );
     resetButton.click();
     fixture.detectChanges();
 
@@ -226,10 +242,12 @@ describe('ProductActionComponent', () => {
     fixture.detectChanges();
 
     const idInput: HTMLInputElement = fixture.nativeElement.querySelector('#product-id');
-    const resetButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.product-action__reset button');
-    const submitButton: HTMLButtonElement =
-      fixture.nativeElement.querySelector('.product-action__submit button');
+    const resetButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.product-action__reset button',
+    );
+    const submitButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.product-action__submit button',
+    );
 
     expect(idInput.value).toBe('prd-01');
     expect(idInput.disabled).toBe(true);
@@ -284,6 +302,10 @@ describe('ProductActionComponent', () => {
 
     fixture = TestBed.createComponent(ProductActionComponent);
     fixture.detectChanges();
+    const loadingStatus: HTMLElement = fixture.nativeElement.querySelector('[role="status"]');
+
+    expect(loadingStatus.getAttribute('aria-label')).toBe('Cargando datos del producto');
+    expect(fixture.nativeElement.querySelector('app-skeleton-component')).not.toBeNull();
     expect(teardown).not.toHaveBeenCalled();
 
     fixture.destroy();

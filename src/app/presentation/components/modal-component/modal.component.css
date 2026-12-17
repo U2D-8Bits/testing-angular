@@ -23,7 +23,9 @@
 .confirmation-modal__message {
   min-height: 180px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
   padding: 36px 38px;
 }
 
@@ -31,6 +33,14 @@
   margin: 0;
   font-size: clamp(18px, 3vw, 21px);
   font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.confirmation-modal__message .confirmation-modal__error {
+  margin: 16px 0 0;
+  color: #bd4141;
+  font-size: 14px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -51,6 +61,10 @@
   .confirmation-modal__message {
     min-height: 145px;
     padding: 28px 22px;
+  }
+
+  .confirmation-modal__message .confirmation-modal__error {
+    font-size: 13px;
   }
 
   .confirmation-modal__actions {

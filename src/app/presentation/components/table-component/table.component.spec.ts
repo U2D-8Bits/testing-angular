@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { TableColumn, TableRow } from '@domain';
+import { TablePreferencesStore } from './table-preferences.store';
 import { TableComponent } from './table.component';
 
 describe('TableComponent', () => {
@@ -26,6 +27,7 @@ describe('TableComponent', () => {
       imports: [TableComponent],
     }).compileComponents();
 
+    TestBed.inject(TablePreferencesStore).setPageSize(5);
     fixture = TestBed.createComponent(TableComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('columns', columns);
@@ -66,14 +68,15 @@ describe('TableComponent', () => {
     expect(image?.alt).toBe('Logo de Tarjeta Oro');
   });
 
-  it('should paginate rows and emit the add request', () => {
+  it('should show all rows after increasing page size and emit the add request', () => {
     const addRequested = vi.fn();
     component.addRequested.subscribe(addRequested);
 
-    const nextPage: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '[aria-label="Página siguiente"]',
+    const pageSize: HTMLSelectElement = fixture.nativeElement.querySelector(
+      'app-select-component select',
     );
-    nextPage.click();
+    pageSize.value = '10';
+    pageSize.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
     const body = fixture.nativeElement.querySelector('tbody') as HTMLElement;
@@ -82,7 +85,7 @@ describe('TableComponent', () => {
     addButton.click();
 
     expect(body.textContent).toContain('Tarjeta Viajes');
-    expect(body.textContent).not.toContain('Tarjeta Oro');
+    expect(fixture.nativeElement.querySelectorAll('.data-table__row')).toHaveLength(6);
     expect(addRequested).toHaveBeenCalledOnce();
   });
 
@@ -113,8 +116,34 @@ describe('TableComponent', () => {
     pageSize.dispatchEvent(new Event('change'));
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.data-table__page-status').textContent).toContain(
-      '1 / 1',
+    expect(pageSize.value).toBe('10');
+    expect(fixture.nativeElement.querySelectorAll('.data-table__row')).toHaveLength(6);
+  });
+
+  it('should preserve the selected page size after the table component is destroyed', () => {
+    const preferences = TestBed.inject(TablePreferencesStore);
+    const pageSize: HTMLSelectElement = fixture.nativeElement.querySelector(
+      'app-select-component select',
     );
+    pageSize.value = '10';
+    pageSize.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(preferences.pageSize()).toBe(10);
+    expect(fixture.debugElement.injector.get(TablePreferencesStore)).toBe(preferences);
+
+    fixture.destroy();
+    fixture = TestBed.createComponent(TableComponent);
+    fixture.componentRef.setInput('columns', columns);
+    fixture.componentRef.setInput('rows', rows);
+    fixture.detectChanges();
+
+    const restoredPageSize: HTMLSelectElement = fixture.nativeElement.querySelector(
+      'app-select-component select',
+    );
+
+    expect(TestBed.inject(TablePreferencesStore)).toBe(preferences);
+    expect(fixture.debugElement.injector.get(TablePreferencesStore).pageSize()).toBe(10);
+    expect(restoredPageSize.value).toBe('10');
   });
 });

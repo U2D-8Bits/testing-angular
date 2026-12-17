@@ -6,3 +6,4 @@ export * from './select-component/select.component';
 export * from './context-menu-component/context-menu.component';
 export * from './logo-component/logo.component';
 export * from './modal-component/modal.component';
+export * from './skeleton-component/skeleton.component';

@@ -51,6 +51,19 @@ describe('ModalComponent', () => {
     expect(cancelled).toHaveBeenCalledOnce();
   });
 
+  it('should show errors and disable actions while processing', () => {
+    fixture.componentRef.setInput('busy', true);
+    fixture.componentRef.setInput('errorMessage', 'No se pudo completar la operación.');
+    fixture.detectChanges();
+
+    const buttons: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button');
+    const error: HTMLElement = fixture.nativeElement.querySelector('[role="alert"]');
+
+    expect(error.textContent).toContain('No se pudo completar la operación.');
+    expect(buttons).toHaveLength(2);
+    expect(Array.from(buttons).every((button) => button.disabled)).toBe(true);
+  });
+
   it('should prevent the native Escape behavior and notify the parent', () => {
     const cancelled = vi.fn();
     component.cancelled.subscribe(cancelled);

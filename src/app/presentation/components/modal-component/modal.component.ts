@@ -41,6 +41,16 @@ export class ModalComponent {
   public readonly cancelText = input<string>('Cancelar');
 
   /**
+   * Indica si el diálogo está procesando la acción y debe impedir nuevas interacciones.
+   */
+  public readonly busy = input<boolean>(false);
+
+  /**
+   * Mensaje de error opcional que se muestra dentro del diálogo.
+   */
+  public readonly errorMessage = input<string | null>(null);
+
+  /**
    * Evento emitido al confirmar la acción.
    */
   public readonly confirmed = output<void>();
@@ -71,12 +81,14 @@ export class ModalComponent {
   }
 
   /**
-   * Evita que Escape cierre el diálogo fuera del estado controlado por el padre.
+   * Mantiene el cierre controlado por el padre y evita cancelar una acción en curso.
    * @param event {Event} Evento de cancelación emitido por el diálogo nativo.
    */
   protected handleEscape(event: Event): void {
     event.preventDefault();
-    this.cancelled.emit();
+    if (!this.busy()) {
+      this.cancelled.emit();
+    }
   }
 
   /**
@@ -84,7 +96,7 @@ export class ModalComponent {
    * @param event {MouseEvent} Evento de clic sobre el diálogo nativo.
    */
   protected handleBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
+    if (!this.busy() && event.target === event.currentTarget) {
       this.cancelled.emit();
     }
   }

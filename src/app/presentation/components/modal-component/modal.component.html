@@ -7,17 +7,24 @@
 >
   <div class="confirmation-modal__message">
     <p>{{ message() }}</p>
+    @if (errorMessage()) {
+      <p class="confirmation-modal__error" role="alert" aria-live="assertive">
+        {{ errorMessage() }}
+      </p>
+    }
   </div>
 
   <footer class="confirmation-modal__actions">
     <app-button-component
       [buttonText]="cancelText()"
       buttonType="secondary"
+      [isDisabled]="busy()"
       (clicked)="cancelled.emit()"
     />
     <app-button-component
       [buttonText]="confirmText()"
       buttonType="primary"
+      [isDisabled]="busy()"
       (clicked)="confirmed.emit()"
     />
   </footer>
