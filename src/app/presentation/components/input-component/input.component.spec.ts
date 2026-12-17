@@ -46,12 +46,12 @@ describe('InputComponent', () => {
   });
 
   it('should emit when the field loses focus', () => {
-    const blurred = vi.fn();
+    const blurred = jest.fn();
     component.blurred.subscribe(blurred);
 
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
     input.dispatchEvent(new Event('blur'));
 
-    expect(blurred).toHaveBeenCalledOnce();
+    expect(blurred).toHaveBeenCalledTimes(1);
   });
 });

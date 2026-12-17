@@ -91,6 +91,17 @@ describe('ProductoFinancieroAdapter', () => {
     expect((await responsePromise).Name).toBe('Tarjetas de Crédito');
   });
 
+  it('rechaza una actualización sin identificador antes de realizar la petición', async () => {
+    const responsePromise = firstValueFrom(
+      adapter.putProductoFinanciero(new ProductoFinancieroRequestEntity({ Id: '  ' })),
+    );
+
+    await expect(responsePromise).rejects.toThrow(
+      'Se requiere el ID del producto para actualizarlo.',
+    );
+    httpTestingController.expectNone((request) => request.method === 'PUT');
+  });
+
   it('elimina usando el id en la ruta y lee el mensaje de confirmación', async () => {
     const responsePromise = firstValueFrom(adapter.deleteProductoFinanciero('trj-crd'));
     const request = httpTestingController.expectOne(`${environment.apiBaseUrl}/trj-crd`);
@@ -152,5 +163,42 @@ describe('ProductoFinancieroAdapter', () => {
         message: 'Not product found with that identifier',
       },
     } satisfies Partial<ExcepcionClienteError>);
+  });
+
+  it('normaliza respuestas parciales y errores con cuerpos de distintos formatos', async () => {
+    const responsePromise = firstValueFrom(adapter.postProductoFinanciero(productoEntidad));
+    const request = httpTestingController.expectOne(environment.apiBaseUrl);
+    request.flush(
+      { field: 'El identificador ya existe', ignored: 1 },
+      { status: 206, statusText: 'Partial Content' },
+    );
+
+    await expect(responsePromise).rejects.toMatchObject({
+      status: 206,
+      message: 'field: El identificador ya existe',
+      method: 'POST',
+    });
+
+    const stringResponse = firstValueFrom(adapter.putProductoFinanciero(productoEntidad));
+    const putRequest = httpTestingController.expectOne(`${environment.apiBaseUrl}/trj-crd`);
+    putRequest.flush('Validación parcial', {
+      status: 206,
+      statusText: 'Partial Content',
+    });
+    await expect(stringResponse).rejects.toMatchObject({
+      status: 206,
+      message: 'Validación parcial',
+      method: 'PUT',
+    });
+  });
+
+  it('normaliza respuestas exitosas con datos inválidos como errores genéricos', async () => {
+    const responsePromise = firstValueFrom(adapter.getProductosFinancieros());
+    const request = httpTestingController.expectOne(environment.apiBaseUrl);
+    request.flush({ data: [{ id: 'sin-campos' }] });
+
+    await expect(responsePromise).rejects.toThrow(
+      'La respuesta del backend contiene un producto financiero inválido.',
+    );
   });
 });

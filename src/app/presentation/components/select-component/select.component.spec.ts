@@ -27,7 +27,7 @@ describe('SelectComponent', () => {
       { value: '5', label: '5 filas' },
       { value: '10', label: '10 filas' },
     ];
-    const valueChange = vi.fn();
+    const valueChange = jest.fn();
     fixture.componentRef.setInput('options', options);
     component.valueChange.subscribe(valueChange);
     fixture.detectChanges();

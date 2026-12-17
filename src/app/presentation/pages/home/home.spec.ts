@@ -18,8 +18,8 @@ describe('HomeComponent', () => {
   });
 
   const interactorMock = {
-    getProductosFinancieros: vi.fn((): Observable<ProductoFinancieroResponseModel[]> => of([])),
-    deleteProductoFinanciero: vi.fn((id: string): Observable<string> =>
+    getProductosFinancieros: jest.fn((): Observable<ProductoFinancieroResponseModel[]> => of([])),
+    deleteProductoFinanciero: jest.fn((id: string): Observable<string> =>
       of(`Producto ${id} eliminado correctamente.`),
     ),
   };
@@ -108,7 +108,7 @@ describe('HomeComponent', () => {
   });
 
   it('should unsubscribe from the product request when the page is destroyed', async () => {
-    const teardown = vi.fn();
+    const teardown = jest.fn();
     interactorMock.getProductosFinancieros.mockReturnValue(
       new Observable<ProductoFinancieroResponseModel[]>(() => teardown),
     );
@@ -116,7 +116,7 @@ describe('HomeComponent', () => {
     await renderHome();
     fixture.destroy();
 
-    expect(teardown).toHaveBeenCalledOnce();
+    expect(teardown).toHaveBeenCalledTimes(1);
   });
 
   it('should display an error instead of an empty table when loading fails', async () => {
@@ -135,7 +135,7 @@ describe('HomeComponent', () => {
   it('should navigate to the product registration form when add is requested', async () => {
     await renderHome();
     const router = TestBed.inject(Router);
-    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigate = jest.spyOn(router, 'navigate').mockResolvedValue(true);
     const addButton: HTMLButtonElement =
       fixture.nativeElement.querySelector('.data-table__add button');
 
@@ -150,7 +150,7 @@ describe('HomeComponent', () => {
     await renderHome();
 
     const router = TestBed.inject(Router);
-    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigate = jest.spyOn(router, 'navigate').mockResolvedValue(true);
     const menuButton: HTMLButtonElement = fixture.nativeElement.querySelector(
       '.data-table__row-action button',
     );

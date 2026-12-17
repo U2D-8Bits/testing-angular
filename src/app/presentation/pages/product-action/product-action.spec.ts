@@ -7,7 +7,6 @@ import {
   RoutesEnum,
 } from '@domain';
 import { Observable, of } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProductActionComponent } from './product-action.component';
 
 describe('ProductActionComponent', () => {
@@ -16,17 +15,17 @@ describe('ProductActionComponent', () => {
   let routeId: string | null;
 
   const interactorMock = {
-    getProductoFinanciero: vi.fn((id: string) => of(false)),
-    getProductosFinancieros: vi.fn((): Observable<ProductoFinancieroResponseModel[]> => of([])),
-    postProductoFinanciero: vi.fn((_request: ProductoFinancieroRequestModel) =>
+    getProductoFinanciero: jest.fn((id: string) => of(false)),
+    getProductosFinancieros: jest.fn((): Observable<ProductoFinancieroResponseModel[]> => of([])),
+    postProductoFinanciero: jest.fn((_request: ProductoFinancieroRequestModel) =>
       of(new ProductoFinancieroResponseModel({ id: 'prd-01' })),
     ),
-    putProductoFinanciero: vi.fn((_request: ProductoFinancieroRequestModel) =>
+    putProductoFinanciero: jest.fn((_request: ProductoFinancieroRequestModel) =>
       of(new ProductoFinancieroResponseModel({ id: 'prd-01' })),
     ),
   };
   const routerMock = {
-    navigate: vi.fn(() => Promise.resolve(true)),
+    navigate: jest.fn(() => Promise.resolve(true)),
   };
 
   beforeEach(async () => {
@@ -71,7 +70,7 @@ describe('ProductActionComponent', () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    jest.useRealTimers();
   });
 
   it('should start with both buttons disabled while the form is pristine', () => {
@@ -141,7 +140,7 @@ describe('ProductActionComponent', () => {
   });
 
   it('should verify the ID only after the user stops typing', async () => {
-    vi.useFakeTimers();
+    jest.useFakeTimers();
     interactorMock.getProductoFinanciero.mockReturnValue(of(true));
 
     const idInput: HTMLInputElement = fixture.nativeElement.querySelector('#product-id');
@@ -151,18 +150,18 @@ describe('ProductActionComponent', () => {
 
     expect(interactorMock.getProductoFinanciero).not.toHaveBeenCalled();
 
-    await vi.advanceTimersByTimeAsync(400);
-    await vi.runAllTimersAsync();
+    await jest.advanceTimersByTimeAsync(400);
+    await jest.runAllTimersAsync();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(interactorMock.getProductoFinanciero).toHaveBeenCalledOnce();
+    expect(interactorMock.getProductoFinanciero).toHaveBeenCalledTimes(1);
     expect(component.form.controls.id.hasError('idAlreadyExists')).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Este ID ya está registrado.');
   });
 
   it('should create a product with the revision date one year after release', async () => {
-    vi.useFakeTimers();
+    jest.useFakeTimers();
     component.form.controls.id.setValue('prd-01');
     component.form.controls.name.setValue('Tarjeta Oro');
     component.form.controls.description.setValue('Tarjeta de crédito internacional');
@@ -175,8 +174,8 @@ describe('ProductActionComponent', () => {
     component.form.controls.date_release.markAsDirty();
     fixture.detectChanges();
 
-    await vi.advanceTimersByTimeAsync(400);
-    await vi.runAllTimersAsync();
+    await jest.advanceTimersByTimeAsync(400);
+    await jest.runAllTimersAsync();
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -295,7 +294,7 @@ describe('ProductActionComponent', () => {
   it('should cancel product loading when the edit page is destroyed', async () => {
     fixture.destroy();
     routeId = 'prd-01';
-    const teardown = vi.fn();
+    const teardown = jest.fn();
     interactorMock.getProductosFinancieros.mockReturnValue(
       new Observable<ProductoFinancieroResponseModel[]>(() => teardown),
     );
@@ -310,6 +309,6 @@ describe('ProductActionComponent', () => {
 
     fixture.destroy();
 
-    expect(teardown).toHaveBeenCalledOnce();
+    expect(teardown).toHaveBeenCalledTimes(1);
   });
 });

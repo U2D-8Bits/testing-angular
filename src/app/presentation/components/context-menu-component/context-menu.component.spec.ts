@@ -24,7 +24,7 @@ describe('ContextMenuComponent', () => {
       { id: 'edit', label: 'Editar' },
       { id: 'delete', label: 'Eliminar', destructive: true },
     ];
-    const selected = vi.fn();
+    const selected = jest.fn();
     fixture.componentRef.setInput('actions', actions);
     component.selected.subscribe(selected);
     fixture.detectChanges();
@@ -36,7 +36,8 @@ describe('ContextMenuComponent', () => {
     fixture.detectChanges();
 
     const menu: HTMLElement = fixture.nativeElement.querySelector('[role="menu"]');
-    expect(getComputedStyle(menu).position).toBe('fixed');
+    expect(menu.style.top).not.toBe('');
+    expect(menu.style.left).not.toBe('');
     expect(fixture.nativeElement.classList.contains('context-menu--open')).toBe(true);
 
     const editAction: HTMLButtonElement = fixture.nativeElement.querySelector('[role="menuitem"]');
