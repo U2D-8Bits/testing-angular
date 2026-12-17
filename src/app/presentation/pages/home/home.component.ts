@@ -16,8 +16,8 @@ import {
   type TableRow,
   type TableRowActionRequest,
 } from '@domain';
-import { catchError, map, of, Subscription } from 'rxjs';
-import { TableComponent } from '../../components';
+import { catchError, finalize, map, of, Subscription } from 'rxjs';
+import { ModalComponent, SkeletonComponent, TableComponent } from '../../components';
 
 const ESTADO_INICIAL_PRODUCTOS = {
   productos: [] as ProductoFinancieroResponseModel[],
@@ -29,7 +29,7 @@ const ESTADO_INICIAL_PRODUCTOS = {
  * Página principal que carga productos financieros y los presenta en la tabla.
  */
 @Component({
-  imports: [TableComponent],
+  imports: [ModalComponent, SkeletonComponent, TableComponent],
   selector: 'app-home',
   styleUrl: './home.component.css',
   templateUrl: './home.component.html',
@@ -63,6 +63,44 @@ export class HomeComponent implements OnInit, OnDestroy {
   protected readonly mensajeError = computed(() => this.estadoProductos().error);
 
   /**
+   * Filas de marcador de posición para la carga de la tabla.
+   */
+  protected readonly filasSkeleton: readonly number[] = [0, 1, 2, 3, 4];
+
+  /**
+   * Producto seleccionado para confirmar su eliminación.
+   */
+  protected readonly productoPendienteEliminar = signal<{
+    id: string;
+    name: string;
+  } | null>(null);
+
+  /**
+   * Indica si el diálogo de confirmación de eliminación está abierto.
+   */
+  protected readonly modalEliminacionAbierto = computed(
+    () => this.productoPendienteEliminar() !== null,
+  );
+
+  /**
+   * Mensaje de confirmación con el nombre del producto seleccionado.
+   */
+  protected readonly mensajeConfirmacionEliminacion = computed(() => {
+    const producto = this.productoPendienteEliminar();
+    return producto ? `¿Estás seguro de eliminar el producto ${producto.name}?` : '';
+  });
+
+  /**
+   * Indica si la solicitud de eliminación está en curso.
+   */
+  protected readonly eliminandoProducto = signal(false);
+
+  /**
+   * Mensaje de error de la última solicitud de eliminación.
+   */
+  protected readonly errorEliminacion = signal<string | null>(null);
+
+  /**
    * Filas de tabla derivadas de la respuesta del interactor.
    */
   protected readonly filas = computed<readonly TableRow[]>(() =>
@@ -89,7 +127,10 @@ export class HomeComponent implements OnInit, OnDestroy {
             of({
               productos: [] as ProductoFinancieroResponseModel[],
               cargando: false,
-              error: this.obtenerMensajeError(error),
+              error: this.obtenerMensajeError(
+                error,
+                'No fue posible cargar los productos financieros.',
+              ),
             }),
           ),
         )
@@ -112,16 +153,71 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Abre el formulario de edición para la fila seleccionada.
+   * Abre el formulario de edición o solicita confirmar la eliminación de la fila seleccionada.
    * @param solicitud {TableRowActionRequest} Acción y fila seleccionadas en la tabla.
    */
   protected manejarAccionFila(solicitud: TableRowActionRequest): void {
     const id = solicitud.row['id'];
+
+    if (solicitud.action.id === 'delete') {
+      const nombre = solicitud.row['name'];
+      if (typeof id !== 'string' || !id.trim() || typeof nombre !== 'string') {
+        return;
+      }
+
+      this.productoPendienteEliminar.set({ id, name: nombre });
+      this.errorEliminacion.set(null);
+      return;
+    }
+
     if (solicitud.action.id !== 'edit' || typeof id !== 'string') {
       return;
     }
 
     void this.router.navigate(['/', RoutesEnum.PRODUCT_ACTION, id]);
+  }
+
+  /**
+   * Cierra el diálogo sin modificar el producto seleccionado en la tabla.
+   */
+  protected cancelarEliminacion(): void {
+    if (this.eliminandoProducto()) {
+      return;
+    }
+
+    this.productoPendienteEliminar.set(null);
+    this.errorEliminacion.set(null);
+  }
+
+  /**
+   * Elimina el producto confirmado y lo retira de la tabla al completar la solicitud.
+   */
+  protected confirmarEliminacion(): void {
+    const producto = this.productoPendienteEliminar();
+    if (!producto || this.eliminandoProducto()) {
+      return;
+    }
+
+    this.errorEliminacion.set(null);
+    this.eliminandoProducto.set(true);
+    this.suscripciones.add(
+      this.interactor
+        .deleteProductoFinanciero(producto.id)
+        .pipe(finalize(() => this.eliminandoProducto.set(false)))
+        .subscribe({
+          next: () => {
+            this.estadoProductos.update((estado) => ({
+              ...estado,
+              productos: estado.productos.filter((item) => item.id !== producto.id),
+            }));
+            this.productoPendienteEliminar.set(null);
+          },
+          error: (error: unknown) =>
+            this.errorEliminacion.set(
+              this.obtenerMensajeError(error, 'No fue posible eliminar el producto financiero.'),
+            ),
+        }),
+    );
   }
 
   /**
@@ -140,14 +236,15 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   /**
    * Obtiene un mensaje de error presentable sin ocultar errores conocidos.
-   * @param error {unknown} Error emitido durante la consulta.
+   * @param error {unknown} Error emitido durante una operación de productos.
+   * @param mensajePredeterminado {string} Mensaje mostrado cuando el error no contiene detalles.
    * @returns {string} Mensaje que se mostrará en la página.
    */
-  private obtenerMensajeError(error: unknown): string {
+  private obtenerMensajeError(error: unknown, mensajePredeterminado: string): string {
     if (error instanceof Error && error.message.trim()) {
       return error.message;
     }
 
-    return 'No fue posible cargar los productos financieros.';
+    return mensajePredeterminado;
   }
 }

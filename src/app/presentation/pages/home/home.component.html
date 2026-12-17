@@ -1,7 +1,51 @@
 @if (mensajeError()) {
   <p class="home-state home-state--error" role="alert">{{ mensajeError() }}</p>
 } @else if (cargando()) {
-  <p class="home-state" role="status" aria-live="polite">Cargando productos financieros...</p>
+  <section
+    class="home-table-skeleton"
+    role="status"
+    aria-live="polite"
+    aria-busy="true"
+    aria-label="Cargando productos financieros"
+  >
+    <div class="home-table-skeleton__toolbar" aria-hidden="true">
+      <app-skeleton-component width="min(300px, 55%)" height="38px" borderRadius="5px" />
+      <app-skeleton-component width="86px" height="38px" borderRadius="5px" />
+    </div>
+
+    <div class="home-table-skeleton__scroll" aria-hidden="true">
+      <div class="home-table-skeleton__grid" [style.--column-count]="columnas.length">
+        <div class="home-table-skeleton__header">
+          @for (columna of columnas; track columna.key) {
+            <app-skeleton-component width="72%" />
+          }
+          <app-skeleton-component width="22px" />
+        </div>
+
+        @for (fila of filasSkeleton; track fila) {
+          <div class="home-table-skeleton__row">
+            @for (columna of columnas; track columna.key) {
+              <span class="home-table-skeleton__cell">
+                <app-skeleton-component
+                  [width]="columna.key === 'logo' ? '30px' : '78%'"
+                  [height]="columna.key === 'logo' ? '30px' : '12px'"
+                  [borderRadius]="columna.key === 'logo' ? '50%' : '4px'"
+                />
+              </span>
+            }
+            <span class="home-table-skeleton__cell home-table-skeleton__cell--action">
+              <app-skeleton-component width="28px" height="28px" borderRadius="50%" />
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <footer class="home-table-skeleton__footer" aria-hidden="true">
+      <app-skeleton-component width="64px" />
+      <app-skeleton-component width="52px" height="36px" borderRadius="5px" />
+    </footer>
+  </section>
 } @else {
   <app-table-component
     [columns]="columnas"
@@ -10,3 +54,13 @@
     (rowActionRequested)="manejarAccionFila($event)"
   />
 }
+
+<app-modal-component
+  [open]="modalEliminacionAbierto()"
+  [message]="mensajeConfirmacionEliminacion()"
+  [errorMessage]="errorEliminacion()"
+  [busy]="eliminandoProducto()"
+  confirmText="Eliminar"
+  (cancelled)="cancelarEliminacion()"
+  (confirmed)="confirmarEliminacion()"
+/>

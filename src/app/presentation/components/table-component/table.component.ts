@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import type {
   ContextMenuAction,
   SelectOption,
@@ -11,6 +19,7 @@ import { ContextMenuComponent } from '../context-menu-component/context-menu.com
 import { InputComponent } from '../input-component/input.component';
 import { LogoComponent } from '../logo-component/logo.component';
 import { SelectComponent } from '../select-component/select.component';
+import { TablePreferencesStore } from './table-preferences.store';
 
 /**
  * Tabla presentacional con búsqueda, paginación y acciones notificadas al padre.
@@ -23,6 +32,8 @@ import { SelectComponent } from '../select-component/select.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TableComponent {
+  private readonly preferenciasTabla = inject(TablePreferencesStore);
+
   /**
    * Columnas que definen el orden, la etiqueta y la presentación de las celdas.
    */
@@ -63,7 +74,7 @@ export class TableComponent {
 
   protected readonly pageSizeOptions = [5, 10, 20];
   protected readonly searchTerm = signal('');
-  protected readonly pageSize = signal(5);
+  protected readonly pageSize = this.preferenciasTabla.pageSize;
   protected readonly currentPage = signal(0);
   protected readonly pageSizeSelectOptions = computed<readonly SelectOption[]>(() =>
     this.pageSizeOptions.map((size) => ({ value: String(size), label: String(size) })),
@@ -116,7 +127,7 @@ export class TableComponent {
       return;
     }
 
-    this.pageSize.set(pageSize);
+    this.preferenciasTabla.setPageSize(pageSize);
     this.currentPage.set(0);
   }
 

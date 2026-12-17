@@ -26,6 +26,7 @@ import {
 import { catchError, finalize, map, of, Subscription, switchMap, timer } from 'rxjs';
 import { ButtonComponent } from '../../components/button-component/button.component';
 import { InputComponent } from '../../components/input-component/input.component';
+import { SkeletonComponent } from '../../components/skeleton-component/skeleton.component';
 
 /**
  * Campos editables del formulario de registro.
@@ -36,7 +37,7 @@ type ProductActionField = 'id' | 'name' | 'description' | 'logo' | 'date_release
  * Página para registrar productos financieros con validación de disponibilidad del identificador.
  */
 @Component({
-  imports: [ButtonComponent, InputComponent],
+  imports: [ButtonComponent, InputComponent, SkeletonComponent],
   selector: 'app-product-action',
   styleUrl: './product-action.component.css',
   templateUrl: './product-action.component.html',
@@ -54,6 +55,10 @@ export class ProductActionComponent implements OnInit, OnDestroy {
   protected readonly cargandoProducto = signal(false);
   protected readonly errorCargaProducto = signal<string | null>(null);
   private readonly productoOriginal = signal<ProductoFinancieroResponseModel | null>(null);
+  /**
+   * Campos de marcador de posición que imitan el formulario durante la carga de edición.
+   */
+  protected readonly camposSkeleton: readonly number[] = [0, 1, 2, 3, 4, 5];
 
   private readonly validarDisponibilidadId: AsyncValidatorFn = (control: AbstractControl) => {
     const id = String(control.value ?? '').trim();
@@ -152,6 +157,13 @@ export class ProductActionComponent implements OnInit, OnDestroy {
    */
   public ngOnDestroy(): void {
     this.suscripciones.unsubscribe();
+  }
+
+  /**
+   * Regresa a la tabla de productos sin guardar cambios pendientes.
+   */
+  protected volverATabla(): void {
+    void this.router.navigate(['/', RoutesEnum.HOME]);
   }
 
   /**

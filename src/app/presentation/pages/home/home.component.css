@@ -20,3 +20,125 @@
   background: #fff7f7;
   color: #bd4141;
 }
+
+.home-table-skeleton {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e6e8ed;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.home-table-skeleton__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+}
+
+.home-table-skeleton__scroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid #edf0f3;
+  border-radius: 5px;
+}
+
+.home-table-skeleton__grid {
+  min-width: 680px;
+  --column-count: 5;
+}
+
+.home-table-skeleton__header,
+.home-table-skeleton__row {
+  display: grid;
+  grid-template-columns: repeat(var(--column-count), minmax(0, 1fr)) 52px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+}
+
+.home-table-skeleton__header {
+  min-height: 48px;
+  background: #f7f8fa;
+}
+
+.home-table-skeleton__row {
+  min-height: 56px;
+  border-top: 1px solid #e9ebef;
+}
+
+.home-table-skeleton__cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.home-table-skeleton__cell--action {
+  justify-content: center;
+}
+
+.home-table-skeleton__footer {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .home-table-skeleton__scroll {
+    overflow: hidden;
+    border: 0;
+  }
+
+  .home-table-skeleton__grid {
+    min-width: 0;
+  }
+
+  .home-table-skeleton__header {
+    display: none;
+  }
+
+  .home-table-skeleton__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid #edf0f3;
+    border-radius: 6px;
+  }
+
+  .home-table-skeleton__cell:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .home-table-skeleton__cell--action {
+    justify-content: flex-end;
+  }
+
+  .home-table-skeleton__footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .home-table-skeleton__footer app-skeleton-component:last-child {
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-table-skeleton {
+    padding: 10px;
+  }
+
+  .home-table-skeleton__toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
