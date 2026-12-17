@@ -117,6 +117,14 @@ describe('ProductActionComponent', () => {
     expect(component.form.controls.date_release.valid).toBe(true);
   });
 
+  it('should enforce the backend minimum name length', () => {
+    component.form.controls.name.setValue('ABCDE');
+    expect(component.form.controls.name.hasError('minlength')).toBe(true);
+
+    component.form.controls.name.setValue('ABCDEF');
+    expect(component.form.controls.name.valid).toBe(true);
+  });
+
   it('should verify the ID only after the user stops typing', async () => {
     vi.useFakeTimers();
     interactorMock.getProductoFinanciero.mockReturnValue(of(true));
