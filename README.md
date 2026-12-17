@@ -1,59 +1,67 @@
-# TestFrontAngular
+# Gestión de productos financieros
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Aplicación web desarrollada con Angular 22 para consultar y administrar productos financieros. La interfaz permite buscar y paginar el catálogo, registrar productos, editar sus datos y eliminarlos mediante una confirmación.
 
-## Development server
+## Funcionalidades
 
-To start a local development server, run:
+- Consulta del catálogo con búsqueda y selector de filas por página.
+- Registro y edición de productos con validación del formulario y verificación de disponibilidad del identificador.
+- Eliminación desde el menú de acciones de cada fila, con confirmación antes de borrar.
+- Indicadores skeleton reutilizables durante la carga de datos.
+- Navegación entre el catálogo y el formulario; el tamaño de página se conserva mientras la aplicación está abierta.
 
-```bash
-ng serve
-```
+## Requisitos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Node.js y npm.
+- El backend de productos ejecutándose en `http://localhost:3002` para utilizar las operaciones que consultan o modifican datos.
 
-## Code scaffolding
+El proxy de desarrollo, definido en `src/proxy.conf.json`, reenvía las solicitudes `/bp/**` a `http://localhost:3002`. El servicio de productos utiliza la ruta `/bp/products`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Instalación y ejecución
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Instala las dependencias:
 
 ```bash
-ng build
+npm install
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Inicia el servidor de desarrollo:
 
 ```bash
-ng test
+npm start
 ```
 
-## Running end-to-end tests
+Abre `http://localhost:4200/home-products` para ver el catálogo. El formulario está disponible en `/product-action` para registrar un producto y en `/product-action/:id` para editarlo.
 
-For end-to-end (e2e) testing, run:
+## Arquitectura del proyecto
+
+La aplicación organiza el código por capas dentro de `src/app`:
+
+- `domain`: entidades, modelos y contratos del dominio.
+- `application`: casos de uso, interactors, repositorios y mappers.
+- `infrastructure`: adaptadores HTTP y configuración de inyección de dependencias.
+- `presentation`: páginas, componentes reutilizables y estado de interfaz.
+
+Las páginas se cargan de forma diferida desde `src/app/presentation/pages/pages.routes.ts`.
+
+## Build
+
+Genera la versión de producción en `dist/`:
 
 ```bash
-ng e2e
+npm run build
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Pruebas
 
-## Additional Resources
+Las pruebas unitarias se ejecutan con Jest y generan el informe en `coverage/`:
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+npm test
+```
+
+La configuración exige al menos un 90 % de cobertura en statements, branches, functions y lines. Para ejecutar Jest en modo watch:
+
+```bash
+npm run test:watch
+```

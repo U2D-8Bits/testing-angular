@@ -69,7 +69,7 @@ describe('TableComponent', () => {
   });
 
   it('should show all rows after increasing page size and emit the add request', () => {
-    const addRequested = vi.fn();
+    const addRequested = jest.fn();
     component.addRequested.subscribe(addRequested);
 
     const pageSize: HTMLSelectElement = fixture.nativeElement.querySelector(
@@ -86,11 +86,11 @@ describe('TableComponent', () => {
 
     expect(body.textContent).toContain('Tarjeta Viajes');
     expect(fixture.nativeElement.querySelectorAll('.data-table__row')).toHaveLength(6);
-    expect(addRequested).toHaveBeenCalledOnce();
+    expect(addRequested).toHaveBeenCalledTimes(1);
   });
 
   it('should emit the selected row and context-menu action', () => {
-    const rowActionRequested = vi.fn();
+    const rowActionRequested = jest.fn();
     component.rowActionRequested.subscribe(rowActionRequested);
     const rowAction: HTMLButtonElement = fixture.nativeElement.querySelector(
       '.data-table__row-action button',

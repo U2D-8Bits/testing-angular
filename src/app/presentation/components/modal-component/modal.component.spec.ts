@@ -23,19 +23,19 @@ describe('ModalComponent', () => {
 
   it('should open the native dialog when requested by the parent', async () => {
     const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('dialog');
-    const showModal = vi.fn(() => dialog.setAttribute('open', ''));
+    const showModal = jest.fn(() => dialog.setAttribute('open', ''));
     Object.defineProperty(dialog, 'showModal', { configurable: true, value: showModal });
 
     fixture.componentRef.setInput('open', true);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(showModal).toHaveBeenCalledOnce();
+    expect(showModal).toHaveBeenCalledTimes(1);
   });
 
   it('should emit confirmation and cancellation requests', () => {
-    const confirmed = vi.fn();
-    const cancelled = vi.fn();
+    const confirmed = jest.fn();
+    const cancelled = jest.fn();
     component.confirmed.subscribe(confirmed);
     component.cancelled.subscribe(cancelled);
 
@@ -47,8 +47,8 @@ describe('ModalComponent', () => {
     confirmButton.click();
     cancelButton.click();
 
-    expect(confirmed).toHaveBeenCalledOnce();
-    expect(cancelled).toHaveBeenCalledOnce();
+    expect(confirmed).toHaveBeenCalledTimes(1);
+    expect(cancelled).toHaveBeenCalledTimes(1);
   });
 
   it('should show errors and disable actions while processing', () => {
@@ -65,7 +65,7 @@ describe('ModalComponent', () => {
   });
 
   it('should prevent the native Escape behavior and notify the parent', () => {
-    const cancelled = vi.fn();
+    const cancelled = jest.fn();
     component.cancelled.subscribe(cancelled);
     const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('dialog');
     const event = new Event('cancel', { cancelable: true });
@@ -73,6 +73,6 @@ describe('ModalComponent', () => {
     dialog.dispatchEvent(event);
 
     expect(event.defaultPrevented).toBe(true);
-    expect(cancelled).toHaveBeenCalledOnce();
+    expect(cancelled).toHaveBeenCalledTimes(1);
   });
 });

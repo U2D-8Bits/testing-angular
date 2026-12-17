@@ -4,7 +4,6 @@ import {
   ProductoFinancieroRequestModel,
   ProductoFinancieroResponseEntity,
 } from '@domain';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { firstValueFrom, of } from 'rxjs';
 import { IProductoFinancieroAdapter } from '../../../adapters';
 import { ProductoFinancieroRepository } from './producto-financiero.repository';
@@ -19,20 +18,20 @@ describe('ProductoFinancieroRepository', () => {
     Date_revision: new Date(2027, 11, 15),
   });
   const adapterMock = {
-    getProductosFinancieros: vi.fn(() => of([productoResponse])),
-    postProductoFinanciero: vi.fn((_body: Partial<ProductoFinancieroRequestEntity>) =>
+    getProductosFinancieros: jest.fn(() => of([productoResponse])),
+    postProductoFinanciero: jest.fn((_body: Partial<ProductoFinancieroRequestEntity>) =>
       of(productoResponse),
     ),
-    putProductoFinanciero: vi.fn((_body: Partial<ProductoFinancieroRequestEntity>) =>
+    putProductoFinanciero: jest.fn((_body: Partial<ProductoFinancieroRequestEntity>) =>
       of(productoResponse),
     ),
-    deleteProductoFinanciero: vi.fn(() => of('Product successfully removed')),
-    getProductoFinanciero: vi.fn(() => of(true)),
+    deleteProductoFinanciero: jest.fn(() => of('Product successfully removed')),
+    getProductoFinanciero: jest.fn(() => of(true)),
   };
   let repository: ProductoFinancieroRepository;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
         ProductoFinancieroRepository,
