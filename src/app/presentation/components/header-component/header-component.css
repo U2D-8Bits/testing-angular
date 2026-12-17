@@ -31,7 +31,8 @@
 }
 
 .brand-mark svg {
-  width: auto;
+  width: 150px;
+  height: 32px;
   stroke: #13836d;
   stroke-linecap: round;
   stroke-linejoin: round;

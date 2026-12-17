@@ -86,7 +86,7 @@ export class ProductActionComponent implements OnInit, OnDestroy {
       },
     ),
     name: this.formBuilder.control('', {
-      validators: [this.validarLongitudTexto(5, 100)],
+      validators: [this.validarLongitudTexto(6, 100)],
     }),
     description: this.formBuilder.control('', {
       validators: [this.validarLongitudTexto(10, 200)],
