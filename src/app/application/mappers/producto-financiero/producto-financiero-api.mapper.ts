@@ -32,15 +32,20 @@ export class ProductoFinancieroApiMapper {
    * @returns {ProductoFinancieroResponseEntity[]} Entidades validadas del listado.
    */
   public toEntities(respuesta: unknown): ProductoFinancieroResponseEntity[] {
-    if (!Array.isArray(respuesta)) {
+    if (
+      typeof respuesta !== 'object' ||
+      respuesta === null ||
+      !('data' in respuesta) ||
+      !Array.isArray(respuesta.data)
+    ) {
       throw new Error('La respuesta del backend no contiene una lista de productos válida.');
     }
 
-    return respuesta.map((producto: unknown) => this.toEntity(producto));
+    return respuesta.data.map((producto: unknown) => this.toEntity(producto));
   }
 
   /**
-   * Valida la lista de un elemento devuelta al crear o actualizar un producto.
+   * Valida la respuesta envuelta devuelta al crear o actualizar un producto.
    * @param respuesta {unknown} Cuerpo recibido desde el endpoint de mutación.
    * @param metodo {string} Método HTTP que produjo la respuesta.
    * @returns {ProductoFinancieroResponseEntity} Entidad validada del producto mutado.
@@ -49,11 +54,42 @@ export class ProductoFinancieroApiMapper {
     respuesta: unknown,
     metodo: 'POST' | 'PUT',
   ): ProductoFinancieroResponseEntity {
-    if (!Array.isArray(respuesta) || respuesta.length !== 1) {
+    if (typeof respuesta !== 'object' || respuesta === null || !('data' in respuesta)) {
       throw new Error(`La respuesta ${metodo} del backend debe contener un producto.`);
     }
 
-    return this.toEntity(respuesta[0]);
+    return this.toEntity(respuesta.data);
+  }
+
+  /**
+   * Valida y obtiene el mensaje de confirmación de una eliminación.
+   * @param respuesta {unknown} Cuerpo recibido desde el endpoint de eliminación.
+   * @returns {string} Mensaje de confirmación devuelto por el backend.
+   */
+  public toDeleteMessage(respuesta: unknown): string {
+    if (
+      typeof respuesta !== 'object' ||
+      respuesta === null ||
+      !('message' in respuesta) ||
+      typeof respuesta.message !== 'string'
+    ) {
+      throw new Error('La respuesta DELETE del backend no contiene un mensaje válido.');
+    }
+
+    return respuesta.message;
+  }
+
+  /**
+   * Valida el resultado del endpoint de verificación de identificador.
+   * @param respuesta {unknown} Cuerpo recibido desde el endpoint de verificación.
+   * @returns {boolean} Indica si el identificador ya existe.
+   */
+  public toVerificationResult(respuesta: unknown): boolean {
+    if (typeof respuesta !== 'boolean') {
+      throw new Error('La respuesta de verificación del backend no es válida.');
+    }
+
+    return respuesta;
   }
 
   /**

@@ -14,24 +14,36 @@ describe('ProductoFinancieroApiMapper', () => {
   };
 
   it('valida y transforma productos de API a entidades conservando las fechas calendario', () => {
-    const [producto] = mapper.toEntities([productoApi]);
+    const [producto] = mapper.toEntities({ data: [productoApi] });
 
     expect(producto.Id).toBe('prd-01');
     expect(producto.Date_release).toEqual(new Date(2026, 11, 15));
     expect(producto.Date_revision).toEqual(new Date(2027, 11, 15));
   });
 
-  it('rechaza respuestas que no contienen una lista de productos', () => {
-    expect(() => mapper.toEntities({ data: [productoApi] })).toThrow(
+  it('rechaza respuestas de listado sin data como arreglo', () => {
+    expect(() => mapper.toEntities([productoApi])).toThrow(
+      'La respuesta del backend no contiene una lista de productos válida.',
+    );
+    expect(() => mapper.toEntities({ data: {} })).toThrow(
       'La respuesta del backend no contiene una lista de productos válida.',
     );
   });
 
-  it('valida que las mutaciones devuelvan exactamente un producto', () => {
-    expect(mapper.toMutationEntity([productoApi], 'POST').Id).toBe('prd-01');
-    expect(() => mapper.toMutationEntity([], 'PUT')).toThrow(
+  it('valida los contratos de las respuestas de mutación, eliminación y verificación', () => {
+    expect(
+      mapper.toMutationEntity(
+        { message: 'Product added successfully', data: productoApi },
+        'POST',
+      ).Id,
+    ).toBe('prd-01');
+    expect(() => mapper.toMutationEntity({}, 'PUT')).toThrow(
       'La respuesta PUT del backend debe contener un producto.',
     );
+    expect(mapper.toDeleteMessage({ message: 'Product removed successfully' })).toBe(
+      'Product removed successfully',
+    );
+    expect(mapper.toVerificationResult(true)).toBe(true);
   });
 
   it('convierte entidades de solicitud al formato del backend', () => {

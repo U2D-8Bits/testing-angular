@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   ExcepcionClienteError,
@@ -16,7 +16,6 @@ import { environment } from '@environment';
 export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
   private readonly httpClient = inject(HttpClient);
   private readonly baseUrl = environment.apiBaseUrl;
-  private readonly headers = new HttpHeaders({ authorId: environment.authorId });
   private readonly apiMapper = new ProductoFinancieroApiMapper();
 
   /**
@@ -24,7 +23,7 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
    * @returns {Observable<ProductoFinancieroResponseEntity[]>} Productos del oficial de cuenta configurado.
    */
   public getProductosFinancieros(): Observable<ProductoFinancieroResponseEntity[]> {
-    return this.httpClient.get<unknown>(this.baseUrl, { headers: this.headers }).pipe(
+    return this.httpClient.get<unknown>(this.baseUrl).pipe(
       map((respuesta) => this.apiMapper.toEntities(respuesta)),
       catchError((error: unknown) => this.mapearError(error)),
     );
@@ -40,7 +39,6 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
   ): Observable<ProductoFinancieroResponseEntity> {
     return this.httpClient
       .post<unknown>(this.baseUrl, this.apiMapper.toApiModel(body), {
-        headers: this.headers,
         observe: 'response',
       })
       .pipe(
@@ -57,9 +55,13 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
   public putProductoFinanciero(
     body: Partial<ProductoFinancieroRequestEntity>,
   ): Observable<ProductoFinancieroResponseEntity> {
+    const id = body.Id?.trim();
+    if (!id) {
+      return throwError(() => new Error('Se requiere el ID del producto para actualizarlo.'));
+    }
+
     return this.httpClient
-      .put<unknown>(this.baseUrl, this.apiMapper.toApiModel(body), {
-        headers: this.headers,
+      .put<unknown>(`${this.baseUrl}/${encodeURIComponent(id)}`, this.apiMapper.toApiModel(body), {
         observe: 'response',
       })
       .pipe(
@@ -74,10 +76,12 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
    * @returns {Observable<string>} Mensaje de confirmación en texto plano.
    */
   public deleteProductoFinanciero(id: string): Observable<string> {
-    const params = new HttpParams().set('id', id);
     return this.httpClient
-      .delete(this.baseUrl, { headers: this.headers, params, responseType: 'text' })
-      .pipe(catchError((error: unknown) => this.mapearError(error)));
+      .delete<unknown>(`${this.baseUrl}/${encodeURIComponent(id)}`)
+      .pipe(
+        map((respuesta) => this.apiMapper.toDeleteMessage(respuesta)),
+        catchError((error: unknown) => this.mapearError(error)),
+      );
   }
 
   /**
@@ -86,10 +90,12 @@ export class ProductoFinancieroAdapter implements IProductoFinancieroAdapter {
    * @returns {Observable<boolean>} Valor booleano devuelto directamente por la API.
    */
   public getProductoFinanciero(id: string): Observable<boolean> {
-    const params = new HttpParams().set('id', id);
     return this.httpClient
-      .get<boolean>(`${this.baseUrl}/verification`, { params })
-      .pipe(catchError((error: unknown) => this.mapearError(error)));
+      .get<unknown>(`${this.baseUrl}/verification/${encodeURIComponent(id)}`)
+      .pipe(
+        map((respuesta) => this.apiMapper.toVerificationResult(respuesta)),
+        catchError((error: unknown) => this.mapearError(error)),
+      );
   }
 
   /**

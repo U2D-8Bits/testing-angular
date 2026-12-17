@@ -39,13 +39,13 @@ describe('ProductoFinancieroAdapter', () => {
     httpTestingController.verify();
   });
 
-  it('obtiene un arreglo filtrado por authorId y mapea fechas sin desfase de día', async () => {
+  it('obtiene los productos del campo data y mapea fechas sin desfase de día', async () => {
     const responsePromise = firstValueFrom(adapter.getProductosFinancieros());
     const request = httpTestingController.expectOne(environment.apiBaseUrl);
 
     expect(request.request.method).toBe('GET');
-    expect(request.request.headers.get('authorId')).toBe(environment.authorId);
-    request.flush([productoApi]);
+    expect(request.request.headers.has('authorId')).toBe(false);
+    request.flush({ data: [productoApi] });
 
     const [producto] = await responsePromise;
     expect(producto.Id).toBe('trj-crd');
@@ -58,7 +58,7 @@ describe('ProductoFinancieroAdapter', () => {
     const request = httpTestingController.expectOne(environment.apiBaseUrl);
 
     expect(request.request.method).toBe('POST');
-    expect(request.request.headers.get('authorId')).toBe(environment.authorId);
+    expect(request.request.headers.has('authorId')).toBe(false);
     expect(request.request.body).toEqual({
       id: 'trj-crd',
       name: 'Tarjetas de Crédito',
@@ -67,39 +67,45 @@ describe('ProductoFinancieroAdapter', () => {
       date_release: '2026-12-15',
       date_revision: '2027-12-15',
     });
-    request.flush([productoApi], { status: 200, statusText: 'OK' });
+    request.flush(
+      { message: 'Product added successfully', data: productoApi },
+      { status: 200, statusText: 'OK' },
+    );
 
     expect((await responsePromise).Id).toBe('trj-crd');
   });
 
-  it('actualiza mediante PUT al endpoint base enviando el id en el body', async () => {
+  it('actualiza mediante PUT en la ruta del producto', async () => {
     const responsePromise = firstValueFrom(adapter.putProductoFinanciero(productoEntidad));
-    const request = httpTestingController.expectOne(environment.apiBaseUrl);
+    const request = httpTestingController.expectOne(`${environment.apiBaseUrl}/trj-crd`);
 
     expect(request.request.method).toBe('PUT');
-    expect(request.request.headers.get('authorId')).toBe(environment.authorId);
+    expect(request.request.headers.has('authorId')).toBe(false);
     expect(request.request.body.id).toBe('trj-crd');
     expect(request.request.body.date_release).toBe('2026-12-15');
-    request.flush([productoApi], { status: 200, statusText: 'OK' });
+    request.flush(
+      { message: 'Product updated successfully', data: productoApi },
+      { status: 200, statusText: 'OK' },
+    );
 
     expect((await responsePromise).Name).toBe('Tarjetas de Crédito');
   });
 
-  it('elimina usando el query param id, authorId y respuesta de texto', async () => {
+  it('elimina usando el id en la ruta y lee el mensaje de confirmación', async () => {
     const responsePromise = firstValueFrom(adapter.deleteProductoFinanciero('trj-crd'));
-    const request = httpTestingController.expectOne(`${environment.apiBaseUrl}?id=trj-crd`);
+    const request = httpTestingController.expectOne(`${environment.apiBaseUrl}/trj-crd`);
 
     expect(request.request.method).toBe('DELETE');
-    expect(request.request.headers.get('authorId')).toBe(environment.authorId);
-    request.flush('Product successfully removed');
+    expect(request.request.headers.has('authorId')).toBe(false);
+    request.flush({ message: 'Product removed successfully' });
 
-    expect(await responsePromise).toBe('Product successfully removed');
+    expect(await responsePromise).toBe('Product removed successfully');
   });
 
-  it('verifica el id mediante query param sin enviar el header de autor', async () => {
+  it('verifica el id en la ruta sin enviar un header de autor', async () => {
     const responsePromise = firstValueFrom(adapter.getProductoFinanciero('trj-crd'));
     const request = httpTestingController.expectOne(
-      `${environment.apiBaseUrl}/verification?id=trj-crd`,
+      `${environment.apiBaseUrl}/verification/trj-crd`,
     );
 
     expect(request.request.method).toBe('GET');
@@ -109,33 +115,42 @@ describe('ProductoFinancieroAdapter', () => {
     expect(await responsePromise).toBe(true);
   });
 
-  it('propaga errores 206 de validación del backend con su status y campos', async () => {
+  it('propaga errores 400 de validación del backend con su status y mensaje', async () => {
     const responsePromise = firstValueFrom(adapter.postProductoFinanciero(productoEntidad));
     const request = httpTestingController.expectOne(environment.apiBaseUrl);
     request.flush(
-      { name: 'no debe ser nulo' },
-      { status: 206, statusText: 'Partial Content' },
+      { name: 'BadRequestError', message: 'Duplicate identifier found in the database' },
+      { status: 400, statusText: 'Bad Request' },
     );
 
     await expect(responsePromise).rejects.toMatchObject({
-      status: 206,
-      message: 'name: no debe ser nulo',
-      responseData: { name: 'no debe ser nulo' },
+      status: 400,
+      message: 'Duplicate identifier found in the database',
+      responseData: {
+        name: 'BadRequestError',
+        message: 'Duplicate identifier found in the database',
+      },
     } satisfies Partial<ExcepcionClienteError>);
   });
 
   it('conserva errores HTTP y mensajes de texto devueltos por el backend', async () => {
     const responsePromise = firstValueFrom(adapter.deleteProductoFinanciero('inexistente'));
-    const request = httpTestingController.expectOne(`${environment.apiBaseUrl}?id=inexistente`);
-    request.flush('Not product found with that id', {
-      status: 404,
-      statusText: 'Not Found',
-    });
+    const request = httpTestingController.expectOne(`${environment.apiBaseUrl}/inexistente`);
+    request.flush(
+      { name: 'NotFoundError', message: 'Not product found with that identifier' },
+      {
+        status: 404,
+        statusText: 'Not Found',
+      },
+    );
 
     await expect(responsePromise).rejects.toMatchObject({
       status: 404,
-      message: 'Not product found with that id',
-      responseData: 'Not product found with that id',
+      message: 'Not product found with that identifier',
+      responseData: {
+        name: 'NotFoundError',
+        message: 'Not product found with that identifier',
+      },
     } satisfies Partial<ExcepcionClienteError>);
   });
 });
